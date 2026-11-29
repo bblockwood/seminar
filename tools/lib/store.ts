@@ -1,4 +1,4 @@
-// The code store: ~/.config/lectern/codes.json, mode 0600. The only place talk codes are kept.
+// The code store: ~/.config/onslide/codes.json, mode 0600. The only place talk codes are kept.
 import { chmodSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { configDir } from "./config.ts";
@@ -29,7 +29,7 @@ export function loadStore(): CodeStore {
   }
   const raw = JSON.parse(text) as Partial<CodeStore>;
   if (raw.version !== 1 || typeof raw.decks !== "object" || raw.decks === null) {
-    throw new Error(`${storePath()} is not a Lectern code store this version understands`);
+    throw new Error(`${storePath()} is not an Onslide code store this version understands`);
   }
   return { version: 1, decks: raw.decks };
 }

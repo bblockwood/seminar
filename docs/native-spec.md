@@ -1,6 +1,6 @@
-# Lectern: Product & Technical Spec (v0.1)
+# Onslide: Product & Technical Spec (v0.1)
 
-*Lectern is a working name. Owner: Ben. Builder: Fable via Claude Code.*
+*Onslide is a working name. Owner: Ben. Builder: Fable via Claude Code.*
 *Scope of this version: everything, with milestones M0–M3 specified in the most detail.*
 
 ---
@@ -347,19 +347,19 @@ Clickers generally send Page Up/Down, B or `.`, and F5/Esc. All of those must wo
 
 ### 10.2 Interactive widgets
 
-- Convention: a link with URI `lectern-widget:path/to/widget.html?params`.
+- Convention: a link with URI `onslide-widget:path/to/widget.html?params`.
 - The app overlays a WKWebView at that rect on the audience display and gives the presenter an interactive twin.
-- Injected JS API: `lectern.state`, `lectern.setState(patch)`, `lectern.onState(cb)`. Interactions on the presenter side update state, and the app relays it to the audience copy.
+- Injected JS API: `onslide.state`, `onslide.setState(patch)`, `onslide.onState(cb)`. Interactions on the presenter side update state, and the app relays it to the audience copy.
 - Widgets must work offline, with bundled libraries.
 - Other PDF viewers show whatever static placeholder the author placed under the link.
 
-### 10.3 LaTeX package `lectern.sty`
+### 10.3 LaTeX package `onslide.sty`
 
 - Macros:
-  - `\lecternnote{…}` emits a note annotation compatible with §5.1(3).
-  - `\lecternwidget[w,h]{file.html}{placeholder}`.
-  - `\lecternvideo{file.mp4}{poster}`.
-  - `\lecternsetup{duration=45, endslide=…}`.
+  - `\onslidenote{…}` emits a note annotation compatible with §5.1(3).
+  - `\onslidewidget[w,h]{file.html}{placeholder}`.
+  - `\onslidevideo{file.mp4}{poster}`.
+  - `\onslidesetup{duration=45, endslide=…}`.
 - Must work with pdfLaTeX and LuaLaTeX.
 
 ---
@@ -430,7 +430,7 @@ Clickers generally send Page Up/Down, B or `.`, and F5/Esc. All of those must wo
 - **M6. Timing:** section targets, rehearsal mode logging time per slide, rehearsal report.
 - **M7. iPhone remote** for Mac and iPad hosts.
 - **M8. Watch remote** per Spike B.
-- **M9. Media and interactivity:** transitions, video, widgets, `lectern.sty`.
+- **M9. Media and interactivity:** transitions, video, widgets, `onslide.sty`.
 - **M10. Polish:** iCloud sidecar sync and Handoff of position, settings UI, accessibility, optional App Store prep.
 
 ---

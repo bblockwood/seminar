@@ -33,10 +33,10 @@ interface ViewHook {
   dot(): boolean;
 }
 const roomHook = <T>(page: Page, pick: (h: RoomHook) => T): Promise<T> =>
-  page.evaluate((src) => (0, eval)(`(${src})`)((window as unknown as { __lectern: RoomHook }).__lectern) as T, pick.toString());
+  page.evaluate((src) => (0, eval)(`(${src})`)((window as unknown as { __onslide: RoomHook }).__onslide) as T, pick.toString());
 const viewHook = <T>(page: Page, pick: (h: ViewHook) => T): Promise<T> =>
   page.evaluate((src) => (0, eval)(`(${src})`)((window as unknown as { __console: ViewHook }).__console) as T, pick.toString());
-const roomPage = (page: Page) => page.evaluate(() => (window as unknown as { __lectern?: RoomHook }).__lectern?.shownPage());
+const roomPage = (page: Page) => page.evaluate(() => (window as unknown as { __onslide?: RoomHook }).__onslide?.shownPage());
 const roomMode = (page: Page) => roomHook(page, (h) => h.state().audienceMode.kind);
 
 function place(deck: BuiltDeck): void {
@@ -257,13 +257,13 @@ test("a phone drives the room PC: steps, notes, clock, slide grid, back, black, 
   console.log("local relay: command round trips ms", JSON.stringify(numbers.taps), "ping ms", JSON.stringify(numbers.rtts));
 
   // Remembered on the phone because the box was ticked; nothing is ever stored on the room PC.
-  expect(await phone.evaluate(() => localStorage.getItem("lectern.savedTalks"))).toContain(CODE);
+  expect(await phone.evaluate(() => localStorage.getItem("onslide.savedTalks"))).toContain(CODE);
   expect(await room.evaluate(() => localStorage.length + sessionStorage.length)).toBe(0);
 
   // The sheet is about the connection only: the code, where to join, the numbers.
   await expect(phone.locator("#sheet-more")).toContainText("Connection settings");
   await expect(phone.locator("#sheet-code")).toHaveText(CODE);
-  await expect(phone.locator("#join-text")).toHaveText("localhost:5173/talks");
+  await expect(phone.locator("#join-text")).toHaveText("localhost:5173/onslide");
   // Who is in the talk, each with a dot.
   await expect(phone.locator("#devices .device")).toHaveCount(2);
   await expect(phone.locator("#devices .device").first()).toHaveText(/: showing the slides · runs the talk$/);
@@ -374,7 +374,7 @@ test("a laptop joined by code gets the full presenter view and drives the room P
   await expect.poll(() => roomPage(room)).toBe(8);
   await expect(laptop.locator("#t-back")).toHaveText("←3.3"); // an arrow, then frame.build
   await expect(laptop.locator("#t-back")).toHaveAttribute("aria-label", "Back to Frame 3");
-  if (process.env["LECTERN_SHOTS"]) await laptop.screenshot({ path: `${process.env["LECTERN_SHOTS"]}/back.png` });
+  if (process.env["ONSLIDE_SHOTS"]) await laptop.screenshot({ path: `${process.env["ONSLIDE_SHOTS"]}/back.png` });
   await expect(laptop.locator("#t-back")).toHaveAttribute("title", /Back to Frame 3/);
   await laptop.locator("#t-back").click();
   await expect.poll(() => roomPage(room)).toBe(4);
@@ -718,7 +718,7 @@ test("slides shown on a touch screen are run by touch: tap, swipe either way, li
   // A tap on a link follows it rather than stepping. Page 2 of this deck has internal links.
   const link = await pad.evaluate(() => {
     type Link = { rect: { x: number; y: number; width: number; height: number }; action: { kind: string; page?: number } };
-    const hook = (window as unknown as { __lectern: { links(page: number): Link[] | undefined } }).__lectern;
+    const hook = (window as unknown as { __onslide: { links(page: number): Link[] | undefined } }).__onslide;
     // Beamer's navigation bar sits in the bottom strip; take a link from the slide body.
     const found = (hook.links(1) ?? []).find((l) => l.action.kind === "goToPage" && (l.action.page ?? 0) > 2 && l.rect.y < 0.85);
     // The slide is 4:3, letterboxed in the window.
@@ -782,7 +782,7 @@ test("one device, one screen: the slides are run from the slides, with the prese
   await page.locator("#file").setInputFiles("fixtures/pdfpc-notes.pdf");
   await page.locator("#start").click();
   await expect.poll(() => roomPage(page)).toBe(0);
-  const shots = process.env["LECTERN_SHOTS"];
+  const shots = process.env["ONSLIDE_SHOTS"];
   // Nothing is on the slides until asked for.
   await expect(page.locator(".aud-bar")).toBeHidden();
   await expect(page.locator(".aud-overlay")).toHaveCount(0);
@@ -946,7 +946,7 @@ test("a phone held sideways shows two very large buttons that still drive the ta
   await expect(phone.locator("#bar-where")).toHaveText("Frame 3 / 7 Build 1/3");
   await phone.locator("#prev").click();
   await expect.poll(() => roomPage(room)).toBe(1);
-  if (process.env["LECTERN_SHOTS"]) await phone.screenshot({ path: `${process.env["LECTERN_SHOTS"]}/view-buttons.png` });
+  if (process.env["ONSLIDE_SHOTS"]) await phone.screenshot({ path: `${process.env["ONSLIDE_SHOTS"]}/view-buttons.png` });
 
   // Turned upright again, the slide and notes come back on the right page.
   await phone.setViewportSize(PHONE);
@@ -962,7 +962,7 @@ test("the layout follows the window: phone, tablet upright, tablet on its side, 
   const view = await openView(browser, PHONE);
   await expect(view.locator("#link")).toContainText("Slides showing");
   await view.evaluate(() => document.exitFullscreen()); // the test browser can't resize a full-screen window
-  const shots = process.env["LECTERN_SHOTS"];
+  const shots = process.env["ONSLIDE_SHOTS"];
   for (const [width, height, layout] of [
     [390, 844, "compact"],
     [820, 1180, "stacked"],
@@ -1103,7 +1103,7 @@ test("a PDF opened on one device gets a code; a device that joins with it is sen
   const frame = /Frame (\d+) \/ 9/.exec((await phone.locator("#frame-line").textContent()) ?? "")?.[1];
   await phone.locator("#link").click();
   await expect(phone.locator("#sheet-code")).toHaveText(code);
-  await expect(phone.locator("#join-text")).toHaveText("localhost:5173/talks");
+  await expect(phone.locator("#join-text")).toHaveText("localhost:5173/onslide");
   await phone.locator("#more-close").click();
 
   // On the room's computer: the code, and nothing else. The slides arrive through the relay.
@@ -1156,7 +1156,7 @@ test("a PDF opened on one device gets a code; a device that joins with it is sen
   await expect(stray.locator("#status")).toHaveText("Looking for the talk on another device…");
   await expect(stray.locator("#status")).toHaveText("No talk found for that code.", { timeout: 10_000 });
 
-  expect(await phone.evaluate(() => localStorage.getItem("lectern.savedTalks"))).toBeNull();
+  expect(await phone.evaluate(() => localStorage.getItem("onslide.savedTalks"))).toBeNull();
   await stray.close();
   await laptop.context().close();
   await room.close();
@@ -1203,14 +1203,14 @@ test("each device chooses what it shows, and can change its mind without leaving
 
 test("the old /remote and /present addresses lead to the one page, and keep a code link", async ({ page }) => {
   await page.goto("remote/");
-  await expect(page).toHaveURL(/\/talks\/$/);
+  await expect(page).toHaveURL(/\/onslide\/$/);
   await expect(page.locator("#code")).toBeVisible();
   await page.goto("present/");
-  await expect(page).toHaveURL(/\/talks\/$/);
+  await expect(page).toHaveURL(/\/onslide\/$/);
   await expect(page.locator("#code")).toBeVisible();
   await page.goto(`present/#c=${CODE}`);
   await expect(page.locator("#ready")).toBeVisible();
-  expect(page.url()).toBe("http://localhost:5173/talks/"); // the code is taken out of the address bar
+  expect(page.url()).toBe("http://localhost:5173/onslide/"); // the code is taken out of the address bar
 });
 
 test("relay refuses other origins, bad room ids and non-WebSocket requests", async ({ request }) => {
@@ -1335,7 +1335,7 @@ test("a link opens the presenter view; a newer publish on the room PC offers a r
   await phone.goto(`./#c=${CODE}`);
   await phone.locator("#presenter").click();
   await expect(phone.locator("#console")).toBeVisible();
-  expect(phone.url()).toBe("http://localhost:5173/talks/"); // the code is taken out of the address bar
+  expect(phone.url()).toBe("http://localhost:5173/onslide/"); // the code is taken out of the address bar
   expect(await phone.evaluate(() => localStorage.length)).toBe(0); // not remembered unless asked
 
   // Ben republishes; the room PC opens the new copy while the phone still has the old one.
@@ -1379,6 +1379,6 @@ test("a wrong code is refused, and a saved talk can be reopened and forgotten", 
   await phone.locator("#another").click();
   await phone.getByRole("button", { name: "Forget" }).click();
   await expect(phone.locator("#saved")).toBeHidden();
-  expect(await phone.evaluate(() => localStorage.getItem("lectern.savedTalks"))).toBeNull();
+  expect(await phone.evaluate(() => localStorage.getItem("onslide.savedTalks"))).toBeNull();
   await context.close();
 });

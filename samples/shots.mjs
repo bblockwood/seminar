@@ -5,7 +5,7 @@ import { chromium } from "@playwright/test";
 import { fileURLToPath } from "node:url";
 
 const out = (name) => fileURLToPath(new URL(`img/${name}.png`, import.meta.url));
-const URL_ = "http://localhost:5173/talks/";
+const URL_ = "http://localhost:5173/onslide/";
 const browser = await chromium.launch();
 
 async function open(viewport) {

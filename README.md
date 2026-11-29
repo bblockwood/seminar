@@ -1,9 +1,9 @@
-# Lectern Web
+# Onslide Web
 
 Present a PDF slide deck from someone else's lectern computer, using only its browser.
 
 1. On your own computer, publish the deck: `npm run publish -- talk.pdf --code bunching --wait`.
-2. On the room's computer, open `https://benlockwood.com/talks`, type the code, click **Audience view**.
+2. On the room's computer, open `https://benlockwood.com/onslide`, type the code, click **Audience view**.
 3. On your phone, tablet or laptop, open the same address, type the same code, and choose **Presenter view**: your notes, the next slide, a clock, and the controls. Open it on as many devices as you like.
 
 Every device that opens the same code is in the same talk, in any order. Open it on your laptop first and you are rehearsing; when the room's computer joins and shows the slides, it picks the talk up where it stands.
@@ -12,7 +12,7 @@ A USB clicker or the room's keyboard works too, and keeps working if the network
 
 The slides are encrypted before they leave your computer. The web host and the relay only ever hold ciphertext; the room computer decrypts in memory and stores nothing that is decrypted.
 
-This is the browser companion to the native [Lectern](https://github.com/bblockwood/Lectern) app. The design is in [`docs/SPEC.md`](docs/SPEC.md); decisions made along the way are in [`docs/decisions.md`](docs/decisions.md). One-time account setup is in [`docs/SETUP.md`](docs/SETUP.md).
+This is the browser companion to the native [Onslide](https://github.com/bblockwood/Lectern) app. The design is in [`docs/SPEC.md`](docs/SPEC.md); decisions made along the way are in [`docs/decisions.md`](docs/decisions.md). One-time account setup is in [`docs/SETUP.md`](docs/SETUP.md).
 
 ## Publishing
 
@@ -25,7 +25,7 @@ npm run revoke -- talk.pdf       # take a deck down
 
 - **Code.** `--code` sets it. Without it, the first publish uses the PDF's file name. Republishing the same PDF keeps its code. `--random` generates four random words instead, and `--long` six.
 - **Sidecars** with the same base name are picked up: `talk.pdfpc` (pdfpc notes and duration), `talk.lectern.json` (the native app's notes and settings), `talk.pptx` (PowerPoint speaker notes).
-- **Codes are stored only** in `~/.config/lectern/codes.json` on your computer. A code is remembered by the PDF's full path, so use `--name` for a deck whose file moves around.
+- **Codes are stored only** in `~/.config/onslide/codes.json` on your computer. A code is remembered by the PDF's full path, so use `--name` for a deck whose file moves around.
 - **`--wait`** reports when the new deck is live, usually about half a minute.
 
 ## Showing the slides
@@ -47,8 +47,8 @@ One view for you, on whatever you have: your laptop or tablet on the lectern, yo
 - **It fits the screen.** A laptop or a tablet on its side gets the native app's arrangement: the current slide on the left with its tools directly under it, the next slide and notes on the right, and a status bar along the bottom with the frame, the clock and everything else. Drag the dividers to resize. A tablet upright stacks the panes; a phone gets a compact column; a phone held sideways shows just two very large buttons.
 - **Stepping:** arrow keys, Space, Page Up/Down or a clicker; click the slide with a mouse; swipe, or tap Next/Prev, on a touch screen.
 - **It fills the screen** when you choose it. Out of full screen, a **Full screen** button sits at the top. Esc twice goes back to the choice of views, as on the slides.
-- **No connection at all:** open the PDF at home, click **Download a packed copy**, and carry the `.lectern.html` file on a thumb drive. Opened in Chrome or Edge, it holds the app and the slides and asks nothing of the network. It shows the Audience view on that one computer: no presenter view, no other devices.
-- **One device, one screen:** the audience view takes the same keys (`?` lists them): Tab for the overview, L for the laser, D to draw, a number and Enter to jump. A click advances. The Menu button (the Lectern mark) that shows at the bottom left while the mouse moves, or two quick taps, bring up a bar with the tools, the clock and Exit.
+- **No connection at all:** open the PDF at home, click **Download a packed copy**, and carry the `.onslide.html` file on a thumb drive. Opened in Chrome or Edge, it holds the app and the slides and asks nothing of the network. It shows the Audience view on that one computer: no presenter view, no other devices.
+- **One device, one screen:** the audience view takes the same keys (`?` lists them): Tab for the overview, L for the laser, D to draw, a number and Enter to jump. A click advances. The Menu button (the Onslide mark) that shows at the bottom left while the mouse moves, or two quick taps, bring up a bar with the tools, the clock and Exit.
 - **Overview** (Tab) shows every frame, with search (Ctrl+F or Cmd+F). Picking one jumps there at once; **Back** returns. The frame the talk is in shows the build on screen and lists its builds, each a click away; **Builds** shows every build as its own thumbnail.
 - **Outline**, beside Notes, lists the PDF's sections with the one you are in lit; click one to jump. The **i** beside each says where notes and outlines come from.
 - **Pointer:** press and hold on the slide, then drag. With a mouse, **Laser** (L) points wherever the mouse goes.
@@ -95,7 +95,7 @@ Not yet tried anywhere: a Windows classroom PC, a hardware clicker, and Firefox 
 
 ```
 npm ci && npm --prefix relay ci
-npm run dev                      # http://localhost:5173/talks/
+npm run dev                      # http://localhost:5173/onslide/
 npm --prefix relay run dev       # local relay on :8787
 npm test                         # unit tests (Vitest)
 npm run e2e                      # end-to-end tests (Playwright, Chromium)
@@ -122,4 +122,4 @@ Pushing to `main` deploys the site with GitHub Actions. Published decks live on 
 
 ## License
 
-Lectern Web is released under the MIT License; see `LICENSE`. The Lectern name is not part of that grant, so please give a fork its own name. The test decks under `fixtures/` come from the native Lectern app's corpus. PDF.js (Apache-2.0) and fflate (MIT) are bundled under their own licenses.
+Onslide Web is released under the MIT License; see `LICENSE`. The Onslide name is not part of that grant, so please give a fork its own name. The test decks under `fixtures/` come from the native Onslide app's corpus. PDF.js (Apache-2.0) and fflate (MIT) are bundled under their own licenses.

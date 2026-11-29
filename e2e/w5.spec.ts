@@ -7,7 +7,7 @@ import type { BuiltDeck } from "../tools/lib/build.ts";
 
 // These run against a production build served by `vite preview` (port 4173), because the
 // service worker exists only there.
-const SITE = "http://localhost:4173/talks/";
+const SITE = "http://localhost:4173/onslide/";
 const CODE = "e2e-offline-code";
 const DECKS = path.resolve(".e2e/d");
 
@@ -120,10 +120,10 @@ test("the caches hold the app and ciphertext only: never a PDF, never a code", a
   }, CODE);
 
   expect(audit.names).toHaveLength(2);
-  expect(audit.names).toContain("lectern-decks-v1");
-  expect(audit.names.find((n) => n !== "lectern-decks-v1")).toMatch(/^lectern-shell-[0-9a-f]{12}$/);
-  const deckEntries = audit.entries.filter((e) => e.cache === "lectern-decks-v1");
-  expect(deckEntries.map((e) => e.url).sort()).toEqual([`/talks/d/${deck.deckId}/${deck.fileName}`, `/talks/d/${deck.deckId}/current.json`].sort());
+  expect(audit.names).toContain("onslide-decks-v1");
+  expect(audit.names.find((n) => n !== "onslide-decks-v1")).toMatch(/^onslide-shell-[0-9a-f]{12}$/);
+  const deckEntries = audit.entries.filter((e) => e.cache === "onslide-decks-v1");
+  expect(deckEntries.map((e) => e.url).sort()).toEqual([`/onslide/d/${deck.deckId}/${deck.fileName}`, `/onslide/d/${deck.deckId}/current.json`].sort());
   // The cached deck file is the encrypted one, byte for byte the "LCTW" container.
   expect(deckEntries.find((e) => e.url.endsWith(".bin"))?.head.startsWith("LCTW")).toBe(true);
   // No cache entry anywhere is a PDF.
@@ -142,7 +142,7 @@ test("a republished deck replaces the cached one; a revoked deck is forgotten", 
   await openByCode(page);
 
   const cachedBins = () =>
-    page.evaluate(async () => (await (await caches.open("lectern-decks-v1")).keys()).map((r) => r.url.split("/").pop()).filter((n) => n?.endsWith(".bin")));
+    page.evaluate(async () => (await (await caches.open("onslide-decks-v1")).keys()).map((r) => r.url.split("/").pop()).filter((n) => n?.endsWith(".bin")));
   expect(await cachedBins()).toEqual([deck.fileName]);
 
   const newer = await buildDeck("fixtures/basic-169.pdf", CODE);

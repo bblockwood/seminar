@@ -58,7 +58,7 @@ export class LocalHub {
     const features = screen
       ? `popup,left=${screen.availLeft},top=${screen.availTop},width=${screen.availWidth},height=${screen.availHeight}`
       : "popup,width=1200,height=750";
-    const popup = window.open(`${import.meta.env.BASE_URL}#ch=${this.channelName}`, "lectern-presenter", features);
+    const popup = window.open(`${import.meta.env.BASE_URL}#ch=${this.channelName}`, "onslide-presenter", features);
     if (!popup) {
       this.close();
       return false;

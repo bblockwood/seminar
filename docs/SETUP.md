@@ -6,11 +6,11 @@ Do this once, about 30 minutes total. Fable handles everything else. Dashboard m
 
 ## 1. GitHub
 
-1. **Create the repo.** Create a repository named `talks`; the name becomes the URL path `/talks/`.
+1. **Create the repo.** Create a repository named `onslide`; the name becomes the URL path `/onslide/`.
    - Public is fine, because decks are encrypted.
    - It can be private only if you have GitHub Pro, since Pages on private repos needs a paid plan. Either way, the published site itself is public.
 2. **Pages source.** In **Settings → Pages**, set **Source** to **GitHub Actions**.
-   - If your user site uses a custom domain, this repo automatically appears at `https://<your-domain>/talks/`.
+   - If your user site uses a custom domain, this repo automatically appears at `https://<your-domain>/onslide/`.
    - Confirm **Enforce HTTPS** is checked on your user site's Pages settings. Fullscreen and the other browser features require HTTPS.
 3. **GitHub CLI.** The publish tool uses it to trigger deploys. On the Mac:
    ```
@@ -36,7 +36,7 @@ Do this once, about 30 minutes total. Fable handles everything else. Dashboard m
    Open a new shell (or `source ~/.zshrc`).
 6. **Deploy the relay.** Once Fable has built `relay/` (milestone W0):
    ```
-   cd talks/relay && npm ci && npx wrangler deploy
+   cd onslide/relay && npm ci && npx wrangler deploy
    ```
    It prints the relay URL. Fable puts that URL in the site config and sets `ALLOWED_ORIGINS` to `https://<your-domain>`. Neither is secret.
 7. **Check it.**
@@ -48,17 +48,17 @@ Do this once, about 30 minutes total. Fable handles everything else. Dashboard m
 
 ## 3. Your talk codes
 
-- **Where they live.** Codes are stored only on your Mac, in `~/.config/lectern/codes.json`.
+- **Where they live.** Codes are stored only on your Mac, in `~/.config/onslide/codes.json`.
   - Back that file up, e.g. into your password manager's secure notes.
   - Losing it isn't a disaster: republish with `--rotate-code` to get new codes.
 - **Listing them.** `npm run codes` lists them.
-- **On your phone.** Open `<your-domain>/talks`, enter a code once, and tick **Remember on this device**.
+- **On your phone.** Open `<your-domain>/onslide`, enter a code once, and tick **Remember on this device**.
 
 ## 4. Before every external talk
 
 1. `npm run publish -- talk.pdf --wait`, which keeps the same code on republish.
 2. On your phone, open the remote and tap the talk. This also caches the slides on the phone.
-3. Do a dry run on your laptop: open `<your-domain>/talks`, enter the code, choose **Presenter view**, and advance from the phone.
+3. Do a dry run on your laptop: open `<your-domain>/onslide`, enter the code, choose **Presenter view**, and advance from the phone.
 4. Pack:
    - A USB clicker.
    - The PDF on a USB stick.

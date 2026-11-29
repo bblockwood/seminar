@@ -1,10 +1,10 @@
-# Lectern Web: Spec (v0.1)
+# Onslide Web: Spec (v0.1)
 
-*A browser version of Lectern for presenting on someone else's in-room computer.*
+*A browser version of Onslide for presenting on someone else's in-room computer.*
 
 - **Owner:** Ben. **Builder:** Fable via Claude Code.
-- **Repo:** `talks`. The repo name becomes the URL path.
-- **Hosting:** GitHub Pages at `https://<ben's domain>/talks/`, plus a Cloudflare Worker relay.
+- **Repo:** `onslide`. The repo name becomes the URL path.
+- **Hosting:** GitHub Pages at `https://<ben's domain>/onslide/`, plus a Cloudflare Worker relay.
 - **Native spec:** this document builds on the native app's spec, copied into this repo at `docs/native-spec.md`. Sections cited as "Native §x" refer to it. Where this spec is silent, Native wins.
 
 ---
@@ -12,7 +12,7 @@
 ## 1. Goal and the one-sentence flow
 
 Ben walks up to an unfamiliar lectern PC that has only a browser, and:
-1. Opens `<domain>/talks`.
+1. Opens `<domain>/onslide`.
 2. Types a short talk code.
 3. Clicks **Start**.
 
@@ -83,9 +83,9 @@ Use WebCrypto in both the browser and the publish tool (Node ≥ 20 provides `cr
 ### 4.1 Public layout (served by Pages)
 
 ```
-/talks/                       app shell (index.html, assets, service worker)
-/talks/d/<deckId>/current.json  {"v":1,"file":"<sha256-16>.bin","bytes":N,"published":"ISO8601"}
-/talks/d/<deckId>/<sha256-16>.bin  encrypted payload
+/onslide/                       app shell (index.html, assets, service worker)
+/onslide/d/<deckId>/current.json  {"v":1,"file":"<sha256-16>.bin","bytes":N,"published":"ISO8601"}
+/onslide/d/<deckId>/<sha256-16>.bin  encrypted payload
 ```
 
 - `current.json` must contain no title or other identifying metadata.
@@ -115,18 +115,18 @@ The payload is a ZIP (stored, no compression) containing:
   2. Check out `decks` into `dist/d/`.
   3. Upload the Pages artifact and deploy with `actions/deploy-pages`.
 - A push to the orphan `decks` branch can't trigger the workflow, because the workflow file isn't on that branch. The publish tool therefore calls `gh workflow run deploy.yml --ref main` after pushing.
-- Set Vite's `base` to `/talks/`.
+- Set Vite's `base` to `/onslide/`.
 
 ### 4.4 Publish CLI (`npm run publish -- <file.pdf> [options]`)
 
 - **Sidecars.** Pick up same-basename `.pptx` (extract its notes to `notes.json`), `.pdfpc`, and `.lectern.json` (settings and notes overrides, Native §3.4).
 - **Codes.**
-  - The first publish of a deck generates a code. Store `{absolute source path or deck name → code}` in `~/.config/lectern/codes.json`, outside the repo, mode 0600.
+  - The first publish of a deck generates a code. Store `{absolute source path or deck name → code}` in `~/.config/onslide/codes.json`, outside the repo, mode 0600.
   - Republishing keeps the same code.
   - `--rotate-code` makes a new code and deletes the old deck.
   - `--name <slug>` keys the code by name instead of path.
 - **Steps.** Build the payload, encrypt it, write it under `d/<deckId>/`, prune old versions, commit to `decks`, force-push, and trigger the deploy.
-- **Output.** Print the code, the URL, and the room-PC instructions in one line, e.g. `Code: otter-maple-quiz-lunar → https://<domain>/talks`.
+- **Output.** Print the code, the URL, and the room-PC instructions in one line, e.g. `Code: otter-maple-quiz-lunar → https://<domain>/onslide`.
 - `--wait` polls `current.json` (cache-busted, §4.5) until the new file is live, then reports how long it took.
 - **Other commands.**
   - `npm run codes` lists decks and their codes.
@@ -144,9 +144,9 @@ The payload is a ZIP (stored, no compression) containing:
 
 ## 5. Room PC experience
 
-> **Superseded in part (Ben, 2026-11-27, W7).** There is no longer a "room PC" page and a separate presenter page. A talk is one running thing per code: every device opens `/talks/`, enters the code, and chooses what it shows, the **slides** (full screen, for the audience) or the **presenter view**. One device at a time runs the talk (the slides screen whenever there is one); the others follow it, and one of them takes over if it leaves. See `docs/decisions.md` and `docs/progress.md` (W7), and `src/core/peer.ts` for the rules.
+> **Superseded in part (Ben, 2026-11-27, W7).** There is no longer a "room PC" page and a separate presenter page. A talk is one running thing per code: every device opens `/onslide/`, enters the code, and chooses what it shows, the **slides** (full screen, for the audience) or the **presenter view**. One device at a time runs the talk (the slides screen whenever there is one); the others follow it, and one of them takes over if it leaves. See `docs/decisions.md` and `docs/progress.md` (W7), and `src/core/peer.ts` for the rules.
 
-### 5.1 Entry screen (`/talks/`)
+### 5.1 Entry screen (`/onslide/`)
 
 - One large code field with `autocomplete="off"` and `spellcheck="false"`. Codes are never accepted in the URL on this screen.
 - After the code is entered:
@@ -236,11 +236,11 @@ From `getAnnotations()`, link annotations give a rect plus one of: `dest` (resol
 
 ---
 
-## 7. Phone remote (`/talks/remote`)
+## 7. Phone remote (`/onslide/remote`)
 
-> **Superseded in part (Ben, 2026-11-27, W7).** There is no longer a "room PC" page and a separate presenter page. A talk is one running thing per code: every device opens `/talks/`, enters the code, and chooses what it shows, the **slides** (full screen, for the audience) or the **presenter view**. One device at a time runs the talk (the slides screen whenever there is one); the others follow it, and one of them takes over if it leaves. See `docs/decisions.md` and `docs/progress.md` (W7), and `src/core/peer.ts` for the rules.
+> **Superseded in part (Ben, 2026-11-27, W7).** There is no longer a "room PC" page and a separate presenter page. A talk is one running thing per code: every device opens `/onslide/`, enters the code, and chooses what it shows, the **slides** (full screen, for the audience) or the **presenter view**. One device at a time runs the talk (the slides screen whenever there is one); the others follow it, and one of them takes over if it leaves. See `docs/decisions.md` and `docs/progress.md` (W7), and `src/core/peer.ts` for the rules.
 
-> **Superseded in part (Ben, 2026-11-26, W6).** The phone remote and the presenter view of Mode B are now one **presenter view** at `/talks/present`, used as a second window on the room PC or from any other device by code, several at once, laid out for the screen it is on. `/talks/remote` redirects there. Picking a slide from the grid jumps at once everywhere; the private preview with a "Show" button below no longer exists. See `docs/decisions.md` and `docs/progress.md` (W6). The rest of this section still describes the phone-sized layout.
+> **Superseded in part (Ben, 2026-11-26, W6).** The phone remote and the presenter view of Mode B are now one **presenter view** at `/onslide/present`, used as a second window on the room PC or from any other device by code, several at once, laid out for the screen it is on. `/onslide/remote` redirects there. Picking a slide from the grid jumps at once everywhere; the private preview with a "Show" button below no longer exists. See `docs/decisions.md` and `docs/progress.md` (W6). The rest of this section still describes the phone-sized layout.
 
 - **Access.** Ben opens it on his phone and enters the same code. An optional "Remember on this device" stores it in localStorage on his own phone only, so he can tap a saved talk next time. A deep link `…/remote#c=<code>` is allowed here, since the hash is never sent to servers.
 - **Deck.** The phone downloads and decrypts the same `.bin` itself, so it renders slides and thumbnails locally. Only small messages cross the relay.
@@ -275,7 +275,7 @@ From `getAnnotations()`, link annotations give a rect plus one of: `dest` (resol
 
 ### 8.2 Message JSON
 
-> **Superseded in part (Ben, 2026-11-27, W7).** There is no longer a "room PC" page and a separate presenter page. A talk is one running thing per code: every device opens `/talks/`, enters the code, and chooses what it shows, the **slides** (full screen, for the audience) or the **presenter view**. One device at a time runs the talk (the slides screen whenever there is one); the others follow it, and one of them takes over if it leaves. See `docs/decisions.md` and `docs/progress.md` (W7), and `src/core/peer.ts` for the rules.
+> **Superseded in part (Ben, 2026-11-27, W7).** There is no longer a "room PC" page and a separate presenter page. A talk is one running thing per code: every device opens `/onslide/`, enters the code, and chooses what it shows, the **slides** (full screen, for the audience) or the **presenter view**. One device at a time runs the talk (the slides screen whenever there is one); the others follow it, and one of them takes over if it leaves. See `docs/decisions.md` and `docs/progress.md` (W7), and `src/core/peer.ts` for the rules.
 
 Every message carries `{ "sid": <sender session id, random 64-bit>, "seq": <uint, increments per sender>, "type": …, "body": … }`. Receivers drop a message if its `seq` is not greater than the last seen for that `sid`.
 
@@ -325,9 +325,9 @@ Every message carries `{ "sid": <sender session id, random 64-bit>, "seq": <uint
 
 ## 10. Milestones
 
-### W0. Lectern-PC smoke test
+### W0. Onslide-PC smoke test
 
-Throwaway; deploy to `/talks/w0/`. A minimal page that:
+Throwaway; deploy to `/onslide/w0/`. A minimal page that:
 - Loads a bundled, unencrypted test PDF with PDF.js.
 - Offers a Start button for fullscreen.
 - Tests Window Management two-screen placement and keyboard lock.
@@ -382,6 +382,6 @@ Reuse Native §12 fixtures 1–9 and 11, adding:
 
 ## 12. Open decisions (Ben)
 
-- Repo/path name (`talks`).
+- Repo/path name (`onslide`).
 - ~~Code length default: four words, or six?~~ Decided 2026-11-26: one chosen word.
 - Should the phone remote also allow ink in W3, or wait for W5?

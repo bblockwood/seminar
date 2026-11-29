@@ -1,4 +1,4 @@
-// npm run codes: lists published decks and their talk codes, from ~/.config/lectern/codes.json.
+// npm run codes: lists published decks and their talk codes, from ~/.config/onslide/codes.json.
 import { SITE_URL } from "./lib/config.ts";
 import { loadStore, storePath } from "./lib/store.ts";
 

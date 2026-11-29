@@ -142,7 +142,7 @@ export class Presentation {
     this.menu = document.createElement("button");
     this.menu.type = "button";
     this.menu.className = "aud-menu";
-    // The Lectern mark, not a word (Ben, 2026-11-28).
+    // The Onslide mark, not a word (Ben, 2026-11-28).
     this.menu.innerHTML =
       '<svg viewBox="0 0 1024 1024" aria-hidden="true"><rect x="24" y="24" width="976" height="976" rx="208" fill="#2B2B2B" stroke="#9A9A9A" stroke-width="48"/><g fill="#FFFFFF"><path d="M254 357 Q246 360 241 371 L228 395 Q220 410 233 418 Q238 422 246 421 L778 351 Q794 349 789 333 L758 272 Q754 261 743 265 Z"/><path d="M489 406 L531 400 L531 756 L489 756 Z"/><rect x="317" y="756" width="390" height="43" rx="21.5"/></g></svg>';
     this.menu.setAttribute("aria-label", "Menu");
@@ -195,7 +195,7 @@ export class Presentation {
 
     if (import.meta.env.DEV) {
       // Development and e2e only: lets tests read the state without anything showing on the slides.
-      (window as unknown as { __lectern?: unknown }).__lectern = {
+      (window as unknown as { __onslide?: unknown }).__onslide = {
         state: () => this.state(),
         session: () => talk.peer.session,
         role: () => talk.peer.role,
@@ -555,7 +555,7 @@ export class Presentation {
     window.removeEventListener("keyup", this.onKeyUp, { capture: true });
     document.removeEventListener("fullscreenchange", this.onFullscreenChange);
     document.removeEventListener("visibilitychange", this.onVisibilityChange);
-    if (import.meta.env.DEV) delete (window as unknown as { __lectern?: unknown }).__lectern;
+    if (import.meta.env.DEV) delete (window as unknown as { __onslide?: unknown }).__onslide;
 
     this.onEnding?.(); // two screens: the presenter window goes too
     this.onSwapKey = null;
@@ -595,7 +595,7 @@ export class Presentation {
 
   /** This screen's own numbers, for presenter views only; none of it is ever shown to the audience. */
   private status(): { draw: { count: number; medianMs: number | null; lastMs: number | null; maxMs: number | null }; cacheMisses: number } {
-    const draws = performance.getEntriesByName("lectern:input-to-draw").map((e) => e.duration);
+    const draws = performance.getEntriesByName("onslide:input-to-draw").map((e) => e.duration);
     const sorted = [...draws].sort((a, b) => a - b);
     return {
       draw: {

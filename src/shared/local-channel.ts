@@ -36,7 +36,7 @@ export type LocalFrame =
  * Sent from the presenter window straight to the audience window with `window.opener.postMessage`
  * and `delegate: "fullscreen"`, so the click in one window lets the other move its full screen.
  */
-export const SWAP_MESSAGE = "lectern-swap-displays";
+export const SWAP_MESSAGE = "seminar-swap-displays";
 
 export const channelNameFromHash = (hash: string): string | null => /^#ch=([0-9a-f]{32})$/.exec(hash)?.[1] ?? null;
 
@@ -44,4 +44,4 @@ export function randomChannelName(): string {
   return Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-export const openLocalChannel = (name: string): BroadcastChannel => new BroadcastChannel(`lectern-${name}`);
+export const openLocalChannel = (name: string): BroadcastChannel => new BroadcastChannel(`seminar-${name}`);

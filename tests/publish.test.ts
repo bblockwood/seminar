@@ -9,22 +9,22 @@ import { filesToPrune, updateDecksBranch } from "../tools/lib/branch.ts";
 import { buildDeck, readSidecar } from "../tools/lib/build.ts";
 import { codeOwner, deckKey, findDeck, loadStore, saveStore, storePath } from "../tools/lib/store.ts";
 
-const tmp = mkdtempSync(path.join(os.tmpdir(), "lectern-test-"));
+const tmp = mkdtempSync(path.join(os.tmpdir(), "seminar-test-"));
 afterAll(() => rmSync(tmp, { recursive: true, force: true }));
 
 describe("code store", () => {
   beforeAll(() => {
-    process.env["LECTERN_CONFIG_DIR"] = path.join(tmp, "config");
+    process.env["SEMINAR_CONFIG_DIR"] = path.join(tmp, "config");
   });
   afterAll(() => {
-    delete process.env["LECTERN_CONFIG_DIR"];
+    delete process.env["SEMINAR_CONFIG_DIR"];
   });
 
   it("starts empty, saves with mode 0600 in a 0700 directory, and reloads", () => {
     expect(loadStore()).toEqual({ version: 1, decks: {} });
     const store = loadStore();
-    store.decks["/talks/a.pdf"] = { code: "alpha", source: "/talks/a.pdf", published: "2026-11-26T00:00:00.000Z" };
-    store.decks["keynote"] = { code: "beta", source: "/talks/b.pdf", published: "2026-11-27T00:00:00.000Z" };
+    store.decks["/seminar/a.pdf"] = { code: "alpha", source: "/seminar/a.pdf", published: "2026-11-26T00:00:00.000Z" };
+    store.decks["keynote"] = { code: "beta", source: "/seminar/b.pdf", published: "2026-11-27T00:00:00.000Z" };
     saveStore(store);
     expect(statSync(storePath()).mode & 0o777).toBe(0o600);
     expect(statSync(path.dirname(storePath())).mode & 0o777).toBe(0o700);
@@ -34,8 +34,8 @@ describe("code store", () => {
   it("finds decks by name, by key and by source path", () => {
     const store = loadStore();
     expect(findDeck(store, "keynote")).toBe("keynote");
-    expect(findDeck(store, "/talks/a.pdf")).toBe("/talks/a.pdf");
-    expect(findDeck(store, "/talks/b.pdf")).toBe("keynote");
+    expect(findDeck(store, "/seminar/a.pdf")).toBe("/seminar/a.pdf");
+    expect(findDeck(store, "/seminar/b.pdf")).toBe("keynote");
     expect(findDeck(store, "nope")).toBeNull();
     expect(deckKey("x.pdf", "name")).toBe("name");
     expect(deckKey("x.pdf", undefined)).toBe(path.resolve("x.pdf"));
@@ -43,14 +43,14 @@ describe("code store", () => {
 
   it("detects a code already used by another deck", () => {
     const store = loadStore();
-    expect(codeOwner(store, "alpha", "keynote")).toBe("/talks/a.pdf");
-    expect(codeOwner(store, "alpha", "/talks/a.pdf")).toBeNull();
+    expect(codeOwner(store, "alpha", "keynote")).toBe("/seminar/a.pdf");
+    expect(codeOwner(store, "alpha", "/seminar/a.pdf")).toBeNull();
     expect(codeOwner(store, "gamma", "keynote")).toBeNull();
   });
 
   it("refuses a store it does not understand", () => {
     writeFileSync(storePath(), '{"version":99}');
-    expect(() => loadStore()).toThrow(/not a Lectern code store/);
+    expect(() => loadStore()).toThrow(/not a Seminar code store/);
   });
 });
 

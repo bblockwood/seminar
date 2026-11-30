@@ -9,7 +9,7 @@ import { packPage } from "../src/core/pack.ts";
 // (file://), as from a thumb drive on a computer with no connection.
 const DIR = path.resolve(".e2e/packed");
 const TEMPLATE = path.join(DIR, "standalone.html");
-const PACKED = path.join(DIR, "My talk.lectern.html");
+const PACKED = path.join(DIR, "My talk.seminar.html");
 
 test.beforeAll(() => {
   mkdirSync(DIR, { recursive: true });
@@ -32,7 +32,7 @@ test("a packed copy opened from disk shows its slides and runs the talk, with no
   });
   await page.goto(pathToFileURL(PACKED).href);
   await expect(page.locator("#ready")).toBeVisible({ timeout: 15_000 });
-  await expect(page).toHaveTitle("My talk.pdf · Lectern");
+  await expect(page).toHaveTitle("My talk.pdf · Seminar");
   await expect(page.locator("#deck-summary")).toHaveText("9 frames, 23 pages");
   await expect(page.locator("#phone-status")).toContainText("packed copy");
   // A packed copy offers the Audience view and nothing else.

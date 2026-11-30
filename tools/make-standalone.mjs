@@ -12,7 +12,7 @@ import path from "node:path";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const from = path.join(root, ".standalone");
 const out = path.resolve(process.argv[2] ?? path.join(root, "dist", "standalone.html"));
-const MARKER = "<!--LECTERN-PACKED-DECK-->";
+const MARKER = "<!--SEMINAR-PACKED-DECK-->";
 
 const assets = await readdir(path.join(from, "assets"));
 const one = (ext) => {
@@ -44,7 +44,7 @@ const WORKER = /(["'`])data:text\/javascript;base64,([A-Za-z0-9+/=]+)\1/g;
 const workers = [...js.matchAll(WORKER)];
 if (workers.length !== 1) throw new Error(`standalone page: expected the worker once in the app, found it ${workers.length} times`);
 const worker = Buffer.from(workers[0][2], "base64");
-js = js.replace(WORKER, () => "globalThis.LECTERN_WORKER_URL");
+js = js.replace(WORKER, () => "globalThis.SEMINAR_WORKER_URL");
 const packed = (bytes) => gzipSync(bytes, { level: 9 }).toString("base64");
 const boot = `
 const unpack = (id) => {
@@ -58,17 +58,17 @@ const dataUrl = (blob) => new Promise((resolve, reject) => {
   reader.readAsDataURL(blob);
 });
 (async () => {
-  const worker = await unpack("lectern-worker").blob();
-  globalThis.LECTERN_WORKER_URL = await dataUrl(new Blob([worker], { type: "text/javascript" }));
+  const worker = await unpack("seminar-worker").blob();
+  globalThis.SEMINAR_WORKER_URL = await dataUrl(new Blob([worker], { type: "text/javascript" }));
   const app = document.createElement("script");
   app.type = "module";
-  app.textContent = await unpack("lectern-app").text();
+  app.textContent = await unpack("seminar-app").text();
   document.body.append(app);
 })();
 `;
 replaceOnce(
   /<\/body>/,
-  `${MARKER}\n<script id="lectern-worker" type="application/gzip-base64">${packed(worker)}</script>\n<script id="lectern-app" type="application/gzip-base64">${packed(Buffer.from(js, "utf8"))}</script>\n<script>${boot}</script>\n</body>`,
+  `${MARKER}\n<script id="seminar-worker" type="application/gzip-base64">${packed(worker)}</script>\n<script id="seminar-app" type="application/gzip-base64">${packed(Buffer.from(js, "utf8"))}</script>\n<script>${boot}</script>\n</body>`,
   "the end of the body",
 );
 if (/(src|href)="\.\/assets\//.test(html)) throw new Error("standalone page still points at separate files");

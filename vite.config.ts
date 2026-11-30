@@ -30,7 +30,7 @@ export default defineConfig(({ mode }) => {
   const relayOrigin = relayUrl ? new URL(relayUrl).origin.replace(/^http/, "ws") : "";
 
   return {
-    base: "/talks/",
+    base: "/seminar/",
     build: {
       target: "es2022",
       rollupOptions: {
@@ -41,32 +41,32 @@ export default defineConfig(({ mode }) => {
           sw: page("src/sw/sw.ts"),
         },
         output: {
-          // The service worker must sit at the top of the site, under a fixed name, to control /talks/.
+          // The service worker must sit at the top of the site, under a fixed name, to control /seminar/.
           entryFileNames: (chunk: { name: string }) => (chunk.name === "sw" ? "sw.js" : "assets/[name]-[hash].js"),
         },
       },
     },
     plugins: [
       {
-        name: "lectern-csp-relay-origin",
+        name: "seminar-csp-relay-origin",
         transformIndexHtml: (html: string) => html.replaceAll("__RELAY_ORIGIN__", relayOrigin),
       },
       {
-        // Development and e2e only: serves encrypted test decks from .e2e/d/ at /talks/d/, where
+        // Development and e2e only: serves encrypted test decks from .e2e/d/ at /seminar/d/, where
         // the deployed site serves the `decks` branch. Nothing under .e2e/ is ever built or committed.
-        name: "lectern-dev-decks",
+        name: "seminar-dev-decks",
         apply: "serve" as const,
         configureServer(server: ViteDevServer) {
-          server.middlewares.use("/talks/d", serveTestDecks);
+          server.middlewares.use("/seminar/d", serveTestDecks);
         },
         configurePreviewServer(server: PreviewServer) {
-          server.middlewares.use("/talks/d", serveTestDecks);
+          server.middlewares.use("/seminar/d", serveTestDecks);
         },
       },
       {
         // The service worker is built as an ordinary entry (so it shares code with the app), then
         // told which files to precache. Its version changes whenever any of those files does.
-        name: "lectern-sw-manifest",
+        name: "seminar-sw-manifest",
         apply: "build" as const,
         enforce: "post" as const,
         generateBundle(_options: unknown, bundle: Record<string, { type: string; fileName: string; code?: string; source?: string | Uint8Array }>) {

@@ -1,6 +1,6 @@
 // npm run publish -- <file.pdf> [--code <word>] [--name <slug>] [--rotate-code] [--random] [--long] [--notes-split <side>] [--wait]
 // Encrypts a deck and puts it on the site (SPEC §4.4). The talk code is printed here and stored in
-// ~/.config/lectern/codes.json, and nowhere else.
+// ~/.config/seminar/codes.json, and nowhere else.
 import { randomInt } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";

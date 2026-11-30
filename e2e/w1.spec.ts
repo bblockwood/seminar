@@ -8,12 +8,12 @@ interface Hook {
 }
 declare global {
   interface Window {
-    __lectern?: Hook;
+    __seminar?: Hook;
   }
 }
 
-const committed = (page: Page) => page.evaluate(() => window.__lectern?.state().committedPage);
-const shown = (page: Page) => page.evaluate(() => window.__lectern?.shownPage());
+const committed = (page: Page) => page.evaluate(() => window.__seminar?.state().committedPage);
+const shown = (page: Page) => page.evaluate(() => window.__seminar?.shownPage());
 
 /** Average colour of the audience canvas's central region and of its left edge. */
 const sample = (page: Page) =>
@@ -135,7 +135,7 @@ test("clicking a link follows it, Delete goes back, clicks elsewhere do nothing"
 
   // Find a page with a GoTo link that leads somewhere else.
   const found = await page.evaluate(async () => {
-    const hook = window.__lectern!;
+    const hook = window.__seminar!;
     for (let attempt = 0; attempt < 50; attempt++) {
       const p = hook.state().committedPage;
       const links = hook.links(p);
@@ -173,7 +173,7 @@ test("clicking a link follows it, Delete goes back, clicks elsewhere do nothing"
 
   await page.mouse.click(left + slideWidth * (rect.x + rect.width / 2), top + slideHeight * (rect.y + rect.height / 2));
   await expect.poll(() => shown(page)).toBe(target);
-  expect((await page.evaluate(() => window.__lectern!.state().history)).at(-1)).toBe(from);
+  expect((await page.evaluate(() => window.__seminar!.state().history)).at(-1)).toBe(from);
 
   await page.keyboard.press("Delete");
   await expect.poll(() => shown(page)).toBe(from);
@@ -204,7 +204,7 @@ test("Esc twice comes back to the choice of views, one click from the slides aga
   await expect(page.locator("#ready")).toBeVisible();
   await expect(page.locator("#audience")).toBeHidden();
   expect(await page.evaluate(() => document.fullscreenElement)).toBeNull();
-  expect(await page.evaluate(() => window.__lectern)).toBeUndefined();
+  expect(await page.evaluate(() => window.__seminar)).toBeUndefined();
   expect(await page.locator("#audience canvas").count()).toBe(0);
   await expect(page.locator("#preview canvas")).toHaveCount(1); // the slide the talk is on
 

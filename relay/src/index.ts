@@ -1,4 +1,4 @@
-// Lectern relay (SPEC §8). Forwards opaque binary frames between the sockets in a room.
+// Seminar relay (SPEC §8). Forwards opaque binary frames between the sockets in a room.
 // It never parses, stores or logs payloads.
 import { DurableObject } from "cloudflare:workers";
 import {

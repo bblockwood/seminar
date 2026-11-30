@@ -390,7 +390,7 @@ export class AudienceView {
     if (this.pendingInputTime === null) return;
     // Input → audience draw, for the debug overlay and the W3 latency target (SPEC §6.4).
     try {
-      performance.measure("lectern:input-to-draw", { start: this.pendingInputTime, end: performance.now() });
+      performance.measure("seminar:input-to-draw", { start: this.pendingInputTime, end: performance.now() });
     } catch {
       // Timing is best-effort.
     }

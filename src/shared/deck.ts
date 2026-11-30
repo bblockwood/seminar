@@ -27,13 +27,13 @@ function prepareWorker(): Promise<void> {
     if (!workerUrl.startsWith("data:")) return;
     let worker: Worker | null = null;
     try {
-      const boot = `import(${JSON.stringify(workerUrl)}).then(() => postMessage("lectern-worker-ready"), () => postMessage("lectern-worker-failed"));`;
+      const boot = `import(${JSON.stringify(workerUrl)}).then(() => postMessage("seminar-worker-ready"), () => postMessage("seminar-worker-failed"));`;
       const made = new Worker(URL.createObjectURL(new Blob([boot], { type: "text/javascript" })));
       worker = made;
       const ready = await new Promise<boolean>((resolve) => {
         // Loaded: PDF.js's worker announces itself first (a message PDF.js ignores when it is
         // handed a worker), then the import settles.
-        made.onmessage = (ev: MessageEvent) => resolve(ev.data !== "lectern-worker-failed");
+        made.onmessage = (ev: MessageEvent) => resolve(ev.data !== "seminar-worker-failed");
         made.onerror = () => resolve(false);
         window.setTimeout(() => resolve(false), 8000);
       });

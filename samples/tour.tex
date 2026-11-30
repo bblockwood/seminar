@@ -1,4 +1,4 @@
-% The sample deck offered on the opening page. It says what Lectern is, how to use it and how it
+% The sample deck offered on the opening page. It says what Seminar is, how to use it and how it
 % works, and uses what it describes: builds, speaker notes, an outline, links between slides and
 % a TikZ picture that assembles. Build with `make` in this directory; the PDF is committed.
 % The screenshots in img/ are taken by shots.mjs (see the Makefile).
@@ -8,10 +8,10 @@
 \usepackage{tikz}
 \usepackage{fancyvrb}
 \usetikzlibrary{arrows.meta,positioning}
-\definecolor{lectern}{HTML}{0736A8}
+\definecolor{seminar}{HTML}{0736A8}
 \definecolor{warm}{HTML}{C2410C}
-\setbeamercolor{structure}{fg=lectern}
-\setbeamercolor{frametitle}{fg=lectern}
+\setbeamercolor{structure}{fg=seminar}
+\setbeamercolor{frametitle}{fg=seminar}
 \setbeamerfont{frametitle}{series=\bfseries}
 \setbeamertemplate{navigation symbols}{}
 \setbeamerfont{subtitle}{size=\normalsize,series=\mdseries}
@@ -19,21 +19,21 @@
 \setbeamertemplate{itemize items}[circle]
 \setbeamertemplate{footline}{\hfill\usebeamercolor[fg]{structure}\footnotesize\insertframenumber\hspace{1em}\vspace{0.6em}}
 \tikzset{
-  box/.style={draw=lectern, very thick, rounded corners=3pt, minimum width=2.6cm, minimum height=1.1cm, align=center},
-  flow/.style={-{Stealth[length=7pt]}, very thick, lectern},
+  box/.style={draw=seminar, very thick, rounded corners=3pt, minimum width=2.6cm, minimum height=1.1cm, align=center},
+  flow/.style={-{Stealth[length=7pt]}, very thick, seminar},
 }
 \tikzset{
   dev/.style={box, minimum width=3.3cm, minimum height=1.2cm, font=\small, inner sep=3pt},
-  both/.style={{Stealth[length=7pt]}-{Stealth[length=7pt]}, very thick, lectern},
+  both/.style={{Stealth[length=7pt]}-{Stealth[length=7pt]}, very thick, seminar},
 }
 \newcommand{\key}[1]{\textbf{#1}}
-% The site's address, in one place: change it here when Lectern moves to a domain of its own.
-\newcommand{\site}{\texttt{benlockwood.com/talks}}
+% The site's address, in one place: change it here when Seminar moves to a domain of its own.
+\newcommand{\site}{\texttt{benlockwood.com/seminar}}
 % A screenshot with a thin rim, so its dark edge reads against the white slide.
 \newcommand{\shot}[2]{\IfFileExists{img/#2.png}{{\setlength{\fboxsep}{0pt}\color{black!40}\fbox{\includegraphics[width=#1]{img/#2.png}}}}{\fbox{\parbox[c][3cm][c]{#1}{\centering #2}}}}
 \newcommand{\goto}[2]{\hyperlink{#1}{\scalebox{1.4}{\beamergotobutton{#2}}}}
 \newcommand{\return}[2]{\hyperlink{#1}{\scalebox{1.4}{\beamerreturnbutton{#2}}}}
-\title{A tour of Lectern}
+\title{A tour of Seminar}
 \subtitle{A full-featured, browser-based PDF presenter}
 \author{A sample deck, made with Beamer and TikZ}
 \date{}
@@ -116,11 +116,11 @@
       \begin{itemize}
         \item Shows the slides and nothing else.
         \item Runs a talk by itself: every key works here too.
-        \item Move the mouse and click the Lectern mark, or tap twice, for the tools.
+        \item Move the mouse and click the Seminar mark, or tap twice, for the tools.
       \end{itemize}
     \end{column}
   \end{columns}
-  \pdfpcnote{The picture shows the bar that the Lectern mark at the bottom left brings up: overview, laser, draw, black and white screens, the clock and Exit. It hides itself again.\\\\With one computer and one screen, this view is all you need.}
+  \pdfpcnote{The picture shows the bar that the Seminar mark at the bottom left brings up: overview, laser, draw, black and white screens, the clock and Exit. It hides itself again.\\\\With one computer and one screen, this view is all you need.}
 \end{frame}
 
 \begin{frame}{Presenter view: notes, next slide, clock}
@@ -147,7 +147,7 @@
         \node[dev] (pc) {Room computer\\\textbf{Audience view}};
         \node[dev, below=of pc] (ipad) {Your iPad\\\textbf{Presenter view}};
         \uncover<2->{\node[dev, below=of ipad, draw=warm] (phone) {Your phone,\\as a remote};}
-        \draw[both] (ipad) -- node[right, font=\scriptsize, lectern] {in step} (pc);
+        \draw[both] (ipad) -- node[right, font=\scriptsize, seminar] {in step} (pc);
         \uncover<2->{\draw[both, warm] (phone) -- (ipad);}
       \end{tikzpicture}
     \end{column}
@@ -198,7 +198,7 @@
         \node[dev, below=of proj] (phone) {Your phone\\\textbf{Audience view}};
         \node[dev, below=of phone] (ipad) {Your iPad\\\textbf{Presenter view}};
         \draw[flow, warm] (phone) -- node[right, font=\scriptsize, warm] {USB-C or HDMI} (proj);
-        \draw[both] (ipad) -- node[right, font=\scriptsize, lectern] {in step} (phone);
+        \draw[both] (ipad) -- node[right, font=\scriptsize, seminar] {in step} (phone);
       \end{tikzpicture}
     \end{column}
     \begin{column}{0.58\textwidth}
@@ -219,7 +219,7 @@
     \end{column}
     \begin{column}{0.42\textwidth}
       \begin{itemize}
-        \item \textbf{Download a packed copy} saves one HTML file: Lectern with your slides inside.
+        \item \textbf{Download a packed copy} saves one HTML file: Seminar with your slides inside.
         \item Put it on a thumb drive and open it in Chrome or Edge.
         \item It needs no network, and shows the Audience view only, without a clock.
       \end{itemize}
@@ -269,7 +269,7 @@
 \end{frame}
 
 \begin{frame}{Overlays become the builds of one frame}
-  This frame is five PDF pages, and Lectern counts it as one frame.
+  This frame is five PDF pages, and Seminar counts it as one frame.
   \begin{itemize}
     \item<2-> \key{→} and \key{←} step one build at a time.
     \item<3-> \key{Shift} with an arrow moves a whole frame.
@@ -316,7 +316,7 @@
     \item<5-> \textbf{Clock:} counts up, or down from a length you set.
     \item<6-> \textbf{Overview:} \key{Tab} shows every frame; click one to go there.
   \end{itemize}
-  \only<1-2>{\pdfpcnote{Each tool is a button in the presenter view and a key in either view.\\\\On the slides themselves, move the mouse and click the Lectern mark at the bottom left for the same tools.}}
+  \only<1-2>{\pdfpcnote{Each tool is a button in the presenter view and a key in either view.\\\\On the slides themselves, move the mouse and click the Seminar mark at the bottom left for the same tools.}}
   \only<3-4>{\pdfpcnote{What is written on the whiteboard is kept while you return to the slides, until it is cleared.}}
   \only<5-6>{\pdfpcnote{Click the clock to set a countdown. T pauses it.}}
 \end{frame}
@@ -363,7 +363,7 @@
     \item Open \site{} in \textbf{Safari.}
     \item Tap the \textbf{Share} button (the square with an arrow pointing up).
     \item<2-> Scroll down and choose \textbf{Add to Home Screen,} then tap \textbf{Add.}
-    \item<3-> Open Lectern from its new icon, as you would an app.
+    \item<3-> Open Seminar from its new icon, as you would an app.
   \end{enumerate}
 
   \medskip
@@ -392,7 +392,7 @@
   \BUseVerbatim[fontsize=\small]{codebeamer}
 
   \medskip
-  Lectern shows the slide half to the audience and the notes half to you.
+  Seminar shows the slide half to the audience and the notes half to you.
 
   \smallskip
   \return{notes}{Back}

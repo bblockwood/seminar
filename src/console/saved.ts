@@ -7,8 +7,8 @@ export interface SavedTalk {
   readonly savedAt: string;
 }
 
-const KEY = "lectern.savedTalks";
-const SIZE_KEY = "lectern.notesSize";
+const KEY = "seminar.savedTalks";
+const SIZE_KEY = "seminar.notesSize";
 
 export function loadSaved(): SavedTalk[] {
   try {
@@ -62,7 +62,7 @@ export function saveNotesSize(px: number): void {
   }
 }
 
-const SPLITS_KEY = "lectern.splits";
+const SPLITS_KEY = "seminar.splits";
 
 /** Where the presenter view's pane dividers were left, as fractions of the window. */
 export function loadSplits(): { left: number; top: number } | null {

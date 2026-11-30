@@ -8,8 +8,8 @@ import { classify, staleBins, withoutQuery } from "../core/sw-routes";
 const VERSION = "__SW_VERSION__";
 const PRECACHE: string[] = JSON.parse('__SW_PRECACHE__') as string[];
 
-const SHELL = `lectern-shell-${VERSION}`;
-const DECKS = "lectern-decks-v1";
+const SHELL = `seminar-shell-${VERSION}`;
+const DECKS = "seminar-decks-v1";
 const PAGE_TIMEOUT_MS = 4000;
 // These are static files: whatever `Vary` header the server sends (e.g. Origin, which differs
 // between the install-time fetch and a page's script request) must not cause a cache miss.
@@ -31,7 +31,7 @@ interface WorkerScope {
   addEventListener(type: "fetch", listener: (ev: FetchEvent) => void): void;
 }
 const sw = self as unknown as WorkerScope;
-const scope = sw.registration.scope; // e.g. https://benlockwood.com/talks/
+const scope = sw.registration.scope; // e.g. https://benlockwood.com/seminar/
 const base = new URL(scope).pathname;
 
 sw.addEventListener("install", (ev) => {
@@ -47,7 +47,7 @@ sw.addEventListener("activate", (ev) => {
   ev.waitUntil(
     caches
       .keys()
-      .then((names) => Promise.all(names.filter((n) => n.startsWith("lectern-shell-") && n !== SHELL).map((n) => caches.delete(n))))
+      .then((names) => Promise.all(names.filter((n) => n.startsWith("seminar-shell-") && n !== SHELL).map((n) => caches.delete(n))))
       .then(() => sw.clients.claim()),
   );
 });

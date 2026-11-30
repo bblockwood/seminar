@@ -158,7 +158,7 @@ test("a republished deck replaces the cached one; a revoked deck is forgotten", 
     await page.locator("#another").click();
     await page.locator("#code").fill(CODE);
     await page.locator("#code").press("Enter");
-    await expect(page.locator("#status")).toHaveText("No talk found for that code.");
+    await expect(page.locator("#status")).toContainText("No talk found for that code.", { timeout: 20_000 });
     await expect.poll(cachedBins).toEqual([]);
     await context.setOffline(true);
     await page.locator("#code").fill(CODE);

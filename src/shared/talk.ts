@@ -43,6 +43,8 @@ export interface AudienceSink {
 const SILENCE_MS = 6000;
 /** Hidden for this long, the connection is replaced on return without waiting to find out. */
 const AWAY_MS = 5000;
+/** The clock jumped by more than this between two ticks: the computer was asleep. */
+const WAKE_GAP_MS = 5000;
 
 const NO_DRAWS: RoomInfo["draw"] = { count: 0, medianMs: null, lastMs: null, maxMs: null };
 
@@ -68,6 +70,7 @@ export class Talk {
   private heardAt = performance.now();
   private recycledAt = 0;
   private hiddenAt: number | null = null;
+  private lastTickAt = Date.now();
   private readonly ticker: number;
   private closed = false;
 
@@ -122,6 +125,7 @@ export class Talk {
         : null;
     if (this.relay) this.relayStatus = this.relay.connected ? "connected" : "connecting";
     this.ticker = window.setInterval(() => {
+      this.checkWake();
       this.checkLink();
       this.peer.tick();
     }, 250);
@@ -142,6 +146,28 @@ export class Talk {
       this.recycledAt = now;
       this.relay?.recycle();
     }
+  }
+
+  /**
+   * A laptop whose lid was closed: its connection died while it slept but can look open for
+   * minutes, and a device alone in the talk expects no traffic that would give it away. The
+   * clock gives it away instead: it jumps past the ticks that did not run.
+   */
+  private checkWake(): void {
+    const now = Date.now();
+    const gap = now - this.lastTickAt;
+    this.lastTickAt = now;
+    // A hidden tab's timers are slowed too; that case is `onVisibility`'s.
+    if (gap < WAKE_GAP_MS || document.visibilityState !== "visible") return;
+    this.recycledAt = performance.now();
+    this.relay?.recycle();
+  }
+
+  /** The presenter asked for a fresh connection (Reconnect, or the reload keys). It shows as reconnecting. */
+  refreshLink(): void {
+    if (this.closed) return;
+    this.recycledAt = performance.now();
+    this.relay?.recycle(true);
   }
 
   /** Back from the background, where phones drop connections without saying so. */

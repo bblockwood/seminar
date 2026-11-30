@@ -24,7 +24,9 @@ import { SlideSurface } from "../shared/slide-surface";
 import { Talk } from "../shared/talk";
 import type { TalkSource } from "../shared/talk";
 import { LocalHub } from "./local-hub";
+import { deriveKeys } from "../core/crypto";
 import { showSetupTip } from "../shared/setup-tip";
+import { canKeep, forgetTalk, keepTalk, keepWanted, restoreTalk, setKeepWanted, sweepKept } from "../shared/keep";
 import { Presentation } from "./presentation";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string): T => {
@@ -226,6 +228,7 @@ function showTalkStatus(): void {
   preview?.show(Math.min(page, talk.deck.pageCount - 1));
 
   const phone = $("phone-status");
+  $("reconnect").hidden = PACKED || talk.relayStatus === "none";
   const canJoin = talk.relayStatus === "connected";
   phone.replaceChildren();
   if (PACKED) phone.textContent = "A packed copy: the slides are inside this file. It shows the Audience view, on this computer only.";
@@ -285,6 +288,7 @@ function showReady(): void {
   document.documentElement.style.setProperty("--slide-aspect", String(talk.deck.aspect));
   preview ??= new SlideSurface($("preview"), talk.deck, 2);
   showTalkStatus();
+  showKeep();
   (small ? presenterButton : startButton).focus();
 }
 
@@ -358,14 +362,19 @@ async function dropTalk(): Promise<void> {
 /** Leaving reloads the page, which guarantees that nothing of the talk survives in this tab. */
 function leave(): void {
   leavingOnPurpose = true;
+  kept = false;
+  void forgetTalk();
   if (presentation) void presentation.end();
   else void dropTalk().then(goHome);
 }
 
 /** The start page afresh. A packed copy is its own start page. */
 function goHome(): void {
-  if (PACKED || FROM_DISK) window.location.reload();
-  else window.location.replace(import.meta.env.BASE_URL);
+  // Whatever this tab kept for a reload is deleted before the page goes.
+  void forgetTalk().finally(() => {
+    if (PACKED || FROM_DISK) window.location.reload();
+    else window.location.replace(import.meta.env.BASE_URL);
+  });
 }
 
 interface Loaded {
@@ -421,7 +430,8 @@ async function load(source: () => Promise<Loaded>): Promise<boolean> {
     return true;
   } catch (e) {
     await dropTalk();
-    if (e instanceof NoTalkError) showChooser("No talk found for that code.", true);
+    if (e instanceof NoTalkError)
+      showChooser("No talk found for that code. If the slides are open on another device, click Reconnect there, then try again.", true);
     else if (e instanceof NetworkError) showChooser("Could not reach the server. Check the connection and try again.", true);
     else if (e instanceof DeckError) showChooser(e.message, true);
     else showChooser("Something went wrong opening that talk. Try again.", true);
@@ -523,14 +533,92 @@ async function downloadPacked(): Promise<void> {
 }
 
 function openPdf(pdf: () => Promise<ArrayBuffer>, name: string): void {
+  kept = false;
+  void forgetTalk(); // whatever this tab kept belongs to the talk being replaced
   void load(async () => {
     setStatus("Opening…");
     const bytes = await pdf();
     // A code for this talk, so another device can join it and be sent the slides.
     const { code, keys } = await makeJoinCode();
     return { pdf: bytes, title: name, notes: NO_NOTES, targetMs: null, published: "", keys, joinCode: code, originator: true };
+  }).then((ok) => {
+    if (ok && keepWanted()) void keepCurrent();
   });
 }
+
+// ---------------------------------------------------------------- keeping a talk through a reload
+
+/** True while this tab holds a copy that a reload would bring back. */
+let kept = false;
+const keepBox = $<HTMLInputElement>("keep");
+
+/** Only slides opened from a file here, with their own code; a packed copy reopens by itself. */
+const keepable = (): boolean => !!talk && talk.source.originator && !!talk.source.joinCode && !PACKED && !FROM_DISK && canKeep();
+
+async function keepCurrent(): Promise<void> {
+  const current = talk;
+  if (!current || !keepable() || !current.source.joinCode) return;
+  try {
+    await keepTalk({ pdf: current.source.pdf, title: current.source.title, code: current.source.joinCode });
+    kept = talk === current;
+    if (!kept) void forgetTalk();
+  } catch {
+    kept = false; // no room, or storage is off: the box says so by coming unticked
+  }
+  showKeep();
+}
+
+function showKeep(): void {
+  $("keep-line").hidden = !keepable();
+  keepBox.checked = kept;
+}
+
+keepBox.addEventListener("change", () => {
+  setKeepWanted(keepBox.checked);
+  if (keepBox.checked) void keepCurrent();
+  else {
+    kept = false;
+    void forgetTalk();
+  }
+});
+
+/** After a reload: the talk this tab kept, with the same code and a fresh connection. */
+async function reopenKept(): Promise<boolean> {
+  if (!canKeep()) return false;
+  void sweepKept();
+  const found = await restoreTalk();
+  if (!found) return false;
+  const ok = await load(async () => {
+    setStatus("Reopening your slides…");
+    return { pdf: found.pdf, title: found.title, notes: NO_NOTES, targetMs: null, published: "", keys: await deriveKeys(found.code), joinCode: found.code, originator: true };
+  });
+  kept = ok;
+  if (ok) showKeep();
+  else void forgetTalk();
+  return ok;
+}
+
+$("reconnect").addEventListener("click", () => {
+  ($("reconnect") as HTMLButtonElement).blur();
+  talk?.refreshLink();
+});
+
+// The reload keys, with a talk open: a fresh connection, and the page (with its slides) stays.
+// The browser's own reload button can't be caught; for that there is the tick-box above.
+window.addEventListener(
+  "keydown",
+  (ev) => {
+    if (!(ev.ctrlKey || ev.metaKey) || ev.altKey || (ev.key !== "r" && ev.key !== "R")) return;
+    if (!talk || PACKED) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    if (ev.repeat) return;
+    talk.refreshLink();
+    if (active) active.showNotice("Reconnected. The slides were kept.");
+    else if (!ready.hidden && !entry.hidden) setStatus("Reconnected. The slides were kept.");
+  },
+  { capture: true },
+);
 
 // ---------------------------------------------------------------- the presenter view
 
@@ -770,7 +858,7 @@ window.addEventListener("keydown", (ev) => {
 // A talk opened from a file exists only in this tab: a reload or a closed tab would lose it,
 // so the browser asks first. Leave and End do not ask.
 window.addEventListener("beforeunload", (ev) => {
-  if (!talk || leavingOnPurpose || PACKED) return; // a packed copy reopens its slides by itself
+  if (!talk || leavingOnPurpose || PACKED || kept) return; // a packed copy, or a kept talk, reopens by itself
   ev.preventDefault();
   ev.returnValue = "";
 });
@@ -937,6 +1025,9 @@ if (packedDeck && typeof ResizeObserver !== "undefined") {
   const linked = /^#c=(.+)$/.exec(window.location.hash)?.[1];
   if (linked) {
     history.replaceState(null, "", window.location.pathname);
+    void forgetTalk();
     openByCode(decodeURIComponent(linked), false);
+  } else {
+    void reopenKept();
   }
 }

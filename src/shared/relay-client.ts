@@ -52,7 +52,7 @@ export class RelayClient {
       this.setStatus("unavailable");
       return;
     }
-    window.addEventListener("online", this.reconnectNow);
+    window.addEventListener("online", this.onOnline);
     this.connect();
   }
 
@@ -91,7 +91,7 @@ export class RelayClient {
    * background, a change of Wi-Fi: the browser can take minutes to notice). Says nothing about
    * it unless the new connection fails too.
    */
-  recycle(): void {
+  recycle(loud = false): void {
     if (this.closed) return;
     if (!this.connected) {
       this.reconnectNow();
@@ -99,8 +99,14 @@ export class RelayClient {
     }
     window.clearTimeout(this.retryTimer);
     this.attempt = 0;
-    this.connect(true);
+    this.connect(!loud);
   }
+
+  /**
+   * The browser says the network is back. A connection made on the network before it may look
+   * open and carry nothing (a laptop carried to another room), so it is replaced either way.
+   */
+  private readonly onOnline = (): void => this.recycle();
 
   /** Development and tests only: drops the socket as a network failure would, so the client must recover. */
   dropForTest(): void {
@@ -111,7 +117,7 @@ export class RelayClient {
   close(): Promise<void> {
     this.closed = true;
     window.clearTimeout(this.retryTimer);
-    window.removeEventListener("online", this.reconnectNow);
+    window.removeEventListener("online", this.onOnline);
     const socket = this.socket;
     this.socket = null;
     return this.outgoing.then(() => socket?.close(1000));

@@ -1165,3 +1165,29 @@ Verification: build; 303 unit tests; 51 e2e tests (the two-window test checks bo
 **Ben checklist**
 1. In Safari on the Mac with a second display: click **Both views**. Each window should show its note. Drag the slides window across, click **Full screen** on it (the note should go by itself), and close the presenter window's note with the ×.
 2. Open a packed copy in Chrome on a classroom PC: its tab should show the Seminar icon.
+
+### W12. A laptop back from sleep; surviving a reload (2026-11-30)
+
+**Plan.** Ben's report: slides loaded on a laptop, lid closed, opened in the seminar room; the room computer's code then fails. Likely cause: the laptop's relay connection died during sleep but still looks open, and nothing replaces it while the laptop is alone in the talk.
+
+1. Remove the reason to reload: replace the connection on waking (a jump in the clock) and when the browser says the network is back; a joining device waits longer for an answer and says what to check; a **Reconnect** button on the page where a view is chosen.
+2. Cmd+R / Ctrl+R with a talk open reconnect instead of reloading.
+3. Behind a tick-box, off by default: keep the slides and the code through a reload of the page (a deviation from "nothing is stored", agreed with Ben; see `decisions.md`).
+
+**Done.**
+1. **Waking up:** the connection is replaced when the clock shows the device slept, and when the browser reports the network is back (`src/shared/talk.ts`, `relay-client.ts`). A joining device waits 8 s and says what to check. A **Reconnect** button sits beside the connection line on the page where a view is chosen.
+2. **Reload keys:** Cmd+R and Ctrl+R with a talk open give a fresh connection and "Reconnected. The slides were kept."; the page is not reloaded.
+3. **The tick-box:** "Keep these slides if this page is reloaded (only on your own device)", under the Seminar code, for slides opened from a file. Ticked, a real reload brings the talk back under the same code (`src/shared/keep.ts`).
+
+Verification: build; 303 unit tests; 53 e2e tests (new `e2e/w12.spec.ts`: Reconnect and the reload keys keep the page and the talk stays joinable; ticked, a reload restores the slides and the code and another device can join; unticked or after Leave, nothing is left in storage).
+
+Known issues:
+- The wake-up fix is not covered by a test (a sleeping computer can't be simulated here) and the original failure was never reproduced: the cause is inferred from the code.
+- Whether Safari lets a page catch Cmd+R is unchecked; if it does not, Safari reloads as before (with its "leave this page?" question unless the box is ticked).
+- A wrong code now takes about 8 s to say "No talk found", not 4.
+
+**Ben checklist**
+1. The original case: load slides on the laptop, close the lid for ten minutes or more, carry it to a room on a different Wi-Fi access point, open it, and enter the code on the room's computer straight away. It should join. If it does not, note what the line under the Seminar code on the laptop says, then click **Reconnect** there and try again.
+2. In Safari and in Chrome on the laptop, with slides loaded: press Cmd+R. The page should stay and say "Reconnected. The slides were kept."
+3. Tick **Keep these slides if this page is reloaded**, then click the browser's reload button: the slides and the same code should come back. Then **Leave this talk** and reload: the opening page, with nothing restored.
+4. On the phone on cellular, join the laptop's talk before and after step 3's reload.

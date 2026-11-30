@@ -104,7 +104,13 @@
           Seminar code: <strong id="code-shown"></strong>
           <button id="reveal-code" type="button">Display code</button>
         </p>
-        <p id="phone-status" class="phone-status off"></p>
+        <p class="link-row">
+          <span id="phone-status" class="phone-status off"></span>
+          <button id="reconnect" type="button" title="Replace the connection to the other devices. The slides stay.">Reconnect</button>
+        </p>
+        <label id="keep-line" class="check small" hidden>
+          <input id="keep" type="checkbox" /> Keep these slides if this page is reloaded (only on your own device)
+        </label>
         <p id="talk-status" class="talk-status" role="status"></p>
         <p id="split-line" class="split-line" hidden>
           <span id="split-text"></span>

@@ -1154,7 +1154,7 @@ test("a PDF opened on one device gets a code; a device that joins with it is sen
   await stray.locator("#code").fill("nobody-has-this");
   await stray.locator("#code").press("Enter");
   await expect(stray.locator("#status")).toHaveText("Looking for the talk on another device…");
-  await expect(stray.locator("#status")).toHaveText("No talk found for that code.", { timeout: 10_000 });
+  await expect(stray.locator("#status")).toContainText("No talk found for that code.", { timeout: 20_000 });
 
   expect(await phone.evaluate(() => localStorage.getItem("seminar.savedTalks"))).toBeNull();
   await stray.close();
@@ -1361,7 +1361,7 @@ test("a wrong code is refused, and a saved talk can be reopened and forgotten", 
   await phone.goto("./");
   await phone.locator("#code").fill("definitely-wrong");
   await phone.locator("#open").click();
-  await expect(phone.locator("#status")).toHaveText("No talk found for that code.");
+  await expect(phone.locator("#status")).toContainText("No talk found for that code.", { timeout: 20_000 });
 
   await phone.locator("#code").fill(CODE);
   await phone.locator("#remember").check();

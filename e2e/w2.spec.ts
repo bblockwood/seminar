@@ -88,7 +88,7 @@ test("a published deck opens with its code and presents", async ({ page }) => {
 test("a wrong code says so in plain language and lets you try again", async ({ page }) => {
   await page.goto("./");
   await enter(page, "not-a-real-code");
-  await expect(page.locator("#status")).toHaveText("No talk found for that code.");
+  await expect(page.locator("#status")).toContainText("No talk found for that code.", { timeout: 20_000 });
   await expect(page.locator("#ready")).toBeHidden();
   await expect(page.locator("#code")).toBeFocused();
 
@@ -115,7 +115,7 @@ test("a damaged deck file is refused", async ({ page }) => {
   try {
     await page.goto("./");
     await enter(page, CODE);
-    await expect(page.locator("#status")).toHaveText("No talk found for that code.");
+    await expect(page.locator("#status")).toContainText("No talk found for that code.", { timeout: 20_000 });
   } finally {
     place(deck);
   }

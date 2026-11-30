@@ -12,7 +12,8 @@ import { RELAY_URL, RelayClient } from "./relay-client";
 /** Pieces a second: well under the relay's limit of 120 messages a second per device. */
 const CHUNKS_PER_SECOND = 40;
 /** How long a joining device waits for anyone to answer before deciding there is no such talk. */
-const ANSWER_WAIT_MS = 4000;
+// Long enough for a device that has just woken up to get its connection back.
+const ANSWER_WAIT_MS = 8000;
 const STALL_MS = 12_000;
 /** With pieces still missing, this long without one and the missing ones are asked for again. */
 const GAP_MS = 2000;

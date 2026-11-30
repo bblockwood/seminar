@@ -1,4 +1,4 @@
-// Fetches and decrypts a published deck by talk code (SPEC §4–5.1). Everything stays in memory.
+// Fetches and decrypts a published deck by Seminar code (SPEC §4–5.1). Everything stays in memory.
 import { normalizeCode } from "../core/code";
 import { DeckDecryptError, decryptDeck, deriveKeys } from "../core/crypto";
 import type { TalkKeys } from "../core/crypto";

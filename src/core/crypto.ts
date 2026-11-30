@@ -28,7 +28,7 @@ export function fromHex(hex: string): Bytes {
   return out;
 }
 
-/** Everything derived from a talk code, as raw bytes. Only tests and the key import below need these. */
+/** Everything derived from a Seminar code, as raw bytes. Only tests and the key import below need these. */
 export interface RawTalkKeys {
   readonly deckId: Bytes; // 16 bytes
   readonly deckKey: Bytes; // 32 bytes

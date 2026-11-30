@@ -1090,7 +1090,7 @@ test("a PDF opened on one device gets a code; a device that joins with it is sen
   await phone.goto("./");
   await phone.locator("#file").setInputFiles("fixtures/overlays.pdf");
   await expect(phone.locator("#phone-status")).toContainText("Other devices join with this code");
-  await expect(phone.locator("#code-line")).toContainText("Talk code:");
+  await expect(phone.locator("#code-line")).toContainText("Seminar code:");
   await expect(phone.locator("#reveal-code")).toBeHidden(); // made here, so shown outright
   await expect(phone.locator("#preview canvas")).toHaveCount(1); // the first slide, so it is plain which deck this is
   const code = (await phone.locator("#join-code").textContent()) ?? "";
@@ -1121,7 +1121,7 @@ test("a PDF opened on one device gets a code; a device that joins with it is sen
   await expect(room.locator("#talk-status")).toContainText(`open on 1 other device, at frame ${frame}`);
   // Not shown where it was typed, as that screen may be the projector: dots, until asked for.
   await expect(room.locator("#join-code")).toHaveCount(0);
-  await expect(room.locator("#code-line")).toContainText("Talk code: ••••••");
+  await expect(room.locator("#code-line")).toContainText("Seminar code: ••••••");
   await room.locator("#reveal-code").click();
   await expect(room.locator("#join-code")).toHaveText(code);
   await room.locator("#reveal-code").click();

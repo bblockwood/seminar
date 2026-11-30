@@ -31,7 +31,7 @@ npm run revoke -- talk.pdf       # take a deck down
 ## Showing the slides
 
 - **Open a PDF from this device**, or drop one on the page. The talk is given a one-word code, shown under its first slide; a device that enters that code is sent the slides, encrypted, through the relay. A published talk opens by typing its code.
-- Then choose **Audience view**, **Presenter view**, or **Both views** (two screens). The line under the buttons says what Both views does on this device, or why it can't. The talk code sits under the preview: in full where it was made, as dots with **Display code** where it was typed in or where the slides have been showing.
+- Then choose **Audience view**, **Presenter view**, or **Both views** (two screens). Where Both views can't be used, its button says why. In a browser that can't place windows itself (Safari, Firefox), each of the two windows opens with a note saying where it goes; the × or a click puts the note away. The Seminar code sits under the preview: in full where it was made, as dots with **Display code** where it was typed in or where the slides have been showing.
 - **Keys:** → Space Page Down next; ← Page Up previous; Shift+→/← next/previous frame; a number then Enter jumps to that frame; Delete goes back after a jump; B or `.` black; W white (to draw on); T pause the clock; C clear ink; Esc twice takes the slides off the screen and returns to the choice of views, one click from showing them again.
 - **Both views** (Chrome or Edge, displays set to extend): click it, allow window management the first time, and choose in the dialog which screen the audience sees. Slides go full screen there and the presenter view opens in a second window on the other screen, with **Swap displays** (Ctrl+D, or ⌘D on a Mac) at its bottom right, beside **Exit**.
 - In Safari or Firefox, which can't place windows on screens, **Both views** opens the two windows and you drag the slides to the projector and click **Full screen** there. No Swap displays in that case.
@@ -57,7 +57,7 @@ One view for you, on whatever you have: your laptop or tablet on the lectern, yo
 - **Click the clock** to pause or reset it, and to choose between time elapsed and time left. For time left, type the talk's length and press Set (or Enter), or tap one of the preset lengths; nothing changes while you type.
 - **?** shows the keyboard shortcuts.
 - **Black** and **White** sit under the slide; your own slide goes black or white too, so you see what the audience sees. Draw on the white screen as on a whiteboard.
-- **Tap the status line** ("Slides showing · 2 devices") for the talk code, where other devices join, and connection diagnostics. **Exit**, beside it, goes back to the page where a view is chosen; **Leave this talk** and **End talk on every device** are there.
+- **Tap the status line** ("Slides showing · 2 devices") for the Seminar code, where other devices join, and connection diagnostics. **Exit**, beside it, goes back to the page where a view is chosen; **Leave this talk** and **End talk on every device** are there.
 - **Slides on an iPad or phone** (say, mirrored to a projector) are run by touch: tap to advance, swipe either way, tap a link to follow it. Two quick taps bring up a bar along the bottom with the frame, the clock, the connection and **Exit**; it goes away after ten seconds or on a tap elsewhere.
 - **On an iPad or phone, add the page to the Home Screen** (Share → Add to Home Screen) to have it fill the screen. Safari's own full screen is not used there: it closes on any downward swipe.
 - **Rehearse** by opening the talk in the presenter view with no screen showing slides; other devices can join. The top line says "No slides screen yet". The clock starts with the first slide change.
@@ -66,7 +66,7 @@ One view for you, on whatever you have: your laptop or tablet on the lectern, yo
 
 ## Security: what this does and does not protect
 
-Everything is derived from the talk code: the deck's address, the key that decrypts it, the relay room, and the key for messages between phone and room computer (PBKDF2-SHA256 with 600,000 iterations, then HKDF; AES-256-GCM).
+Everything is derived from the Seminar code: the deck's address, the key that decrypts it, the relay room, and the key for messages between phone and room computer (PBKDF2-SHA256 with 600,000 iterations, then HKDF; AES-256-GCM).
 
 - **It stops casual discovery and a curious host or relay operator.** A published deck sits at an unguessable-looking address and is unreadable without the code. Relay messages are encrypted end to end.
 - **It does not stop a determined attacker**, and with a short code it does not stop a casual one who guesses the word. The default here is one word chosen for the talk, for convenience: treat such a deck as roughly public, and revoke it when it is no longer needed. Anyone who knows the code can also drive or end the talk from the remote page.

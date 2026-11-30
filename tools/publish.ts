@@ -1,5 +1,5 @@
 // npm run publish -- <file.pdf> [--code <word>] [--name <slug>] [--rotate-code] [--random] [--long] [--notes-split <side>] [--wait]
-// Encrypts a deck and puts it on the site (SPEC §4.4). The talk code is printed here and stored in
+// Encrypts a deck and puts it on the site (SPEC §4.4). The Seminar code is printed here and stored in
 // ~/.config/seminar/codes.json, and nowhere else.
 import { randomInt } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
@@ -14,7 +14,7 @@ import { codeOwner, deckKey, loadStore, saveStore } from "./lib/store.ts";
 
 const USAGE = `Usage: npm run publish -- <file.pdf> [options]
 
-  --code <word>    Talk code to use, e.g. --code bunching. Kept on later publishes.
+  --code <word>    Seminar code to use, e.g. --code bunching. Kept on later publishes.
                    Without it, a first publish uses the PDF's file name.
   --name <slug>    Remember the code under this name instead of the PDF's path.
   --rotate-code    Replace the code (with --code, or a random one) and delete the old deck.

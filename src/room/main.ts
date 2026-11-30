@@ -24,6 +24,7 @@ import { SlideSurface } from "../shared/slide-surface";
 import { Talk } from "../shared/talk";
 import type { TalkSource } from "../shared/talk";
 import { LocalHub } from "./local-hub";
+import { showSetupTip } from "../shared/setup-tip";
 import { Presentation } from "./presentation";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string): T => {
@@ -61,7 +62,7 @@ let suggestedSplit: NotesSplit | null = null;
 let screens: ScreenDetails | null = null;
 let starting = false;
 let loading = false;
-/** The talk code was asked for on the page where a view is chosen. */
+/** The Seminar code was asked for on the page where a view is chosen. */
 let codeRevealed = false;
 /** This device has shown the slides, so its screen may be one the audience sees. */
 let shownSlidesHere = false;
@@ -104,17 +105,12 @@ function showBoth(): void {
   if (FROM_DISK) {
     $<HTMLButtonElement>("both").disabled = true;
     $("both-small").textContent = "(not from a file on disk)";
-    $("both-note").hidden = true;
     return;
   }
   $<HTMLButtonElement>("both").disabled = !possible && !byHand;
-  // Under the buttons: what Both views does here. Where it can't be used, the button says why.
-  $("both-small").textContent = possible || byHand ? "on two screens" : "(requires two screens)";
-  const note = $("both-note");
-  note.hidden = !possible && !byHand;
-  note.textContent = byHand
-    ? "Both views opens the slides and the presenter view in two windows. This browser can't place windows on screens itself: drag the slides window to the projector and click Full screen there."
-    : "Both views puts the slides full screen on one screen and the presenter view on the other. The browser asks once for permission to place windows.";
+  // The button says what it is for or, where it can't be used, why. What to do next is said
+  // when it is clicked, on the windows themselves (Ben, 2026-11-30).
+  $("both-small").textContent = possible || byHand ? "for two screens" : "(requires two screens)";
 }
 
 /** A screen as the dialog describes it: its name and size. */
@@ -243,7 +239,7 @@ function showTalkStatus(): void {
 }
 
 /**
- * "Talk code: maple". Shown outright only where the code was made, on a device that has not been
+ * "Seminar code: maple". Shown outright only where the code was made, on a device that has not been
  * showing the slides; where it was typed in, or on a screen the audience has been looking at, it
  * is dots until asked for (Ben, 2026-11-27).
  */
@@ -280,7 +276,6 @@ function showReady(): void {
   // A packed copy shows the slides and nothing else (Ben, 2026-11-28).
   $("presenter").hidden = PACKED;
   $("both").hidden = PACKED;
-  $("both-note").hidden ||= PACKED;
   // Only for slides opened from a file here: a published talk is never written to a disk.
   $("pack-row").hidden = PACKED || FROM_DISK || !talk.source.originator;
   // On a phone the presenter view is the likely choice; on a computer, either.
@@ -618,7 +613,7 @@ function start(fullscreen: boolean, both = false, audienceScreen: ScreenDetailed
   let hub: LocalHub | null = null;
   if (byHand) {
     hub = new LocalHub(current, forWindow());
-    hub.setHint("Drag the slides window to the projector, then click Full screen on it.");
+    hub.setHint("This is the presenter view: keep it on your own screen. The slides are in the other window: drag that one to the projector and click Full screen there.");
     if (!hub.open(null)) hub = null; // blocked: this device simply shows the slides
   }
 
@@ -675,6 +670,7 @@ function joinLocal(channelName: string): void {
     onMessage: (envelope) => active?.onMessage(envelope),
     onStatus: (s) => active?.onStatus(s),
     onNotice: (text) => active?.showNotice(text),
+    onTip: (text) => void showSetupTip(document.body, text),
     onEnd: () => {
       // The slides are gone: drop everything decrypted and go.
       active?.destroy();

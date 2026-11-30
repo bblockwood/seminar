@@ -84,7 +84,7 @@ export class LocalClient implements ConsoleClient {
 
   constructor(
     channelName: string,
-    private readonly handlers: ClientHandlers & { onDeck(deck: PresenterDeck): void; onNotice(text: string): void; onEnd(): void },
+    private readonly handlers: ClientHandlers & { onDeck(deck: PresenterDeck): void; onNotice(text: string): void; onTip(text: string): void; onEnd(): void },
   ) {
     this.channel = openLocalChannel(channelName);
     this.channel.onmessage = (ev: MessageEvent) => {
@@ -92,6 +92,7 @@ export class LocalClient implements ConsoleClient {
       if (this.closed || typeof frame !== "object" || frame === null) return;
       if (frame.k === "deck") handlers.onDeck(frame.deck);
       else if (frame.k === "notice") handlers.onNotice(String(frame.text));
+      else if (frame.k === "tip") handlers.onTip(String(frame.text));
       else if (frame.k === "end") handlers.onEnd();
       else if (frame.k === "msg") {
         const message = parseMessage(frame.type, frame.body);

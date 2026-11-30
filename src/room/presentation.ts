@@ -4,6 +4,7 @@
 // the talk goes on for the other devices.
 import { stageKeysInfo } from "../console/info";
 import { WhiteboardDraw } from "../core/whiteboard";
+import { showSetupTip } from "../shared/setup-tip";
 import { buildCount } from "../core/frames";
 import { DEFAULT_INK_WIDTH, INK_COLORS } from "../core/ink";
 import { KeyInterpreter } from "../core/keys";
@@ -63,6 +64,8 @@ export class Presentation {
   // unless the presenter asks for it.
   /** The tool was chosen on the bar by touch, so the bar stays up to turn it off again. */
   private barPinned = false;
+  /** Puts away the note that says where this window goes (Both views, windows placed by hand). */
+  private dropTip: (() => void) | null = null;
   /** White is a whiteboard: Draw comes on and goes off with it. */
   private readonly board = new WhiteboardDraw();
   /** White was chosen on the bar by touch: the Draw it brings keeps the bar up, as Draw by touch does. */
@@ -169,6 +172,7 @@ export class Presentation {
     });
     root.append(back);
     root.classList.toggle("setup", options.setup === true);
+    if (options.setup) this.dropTip = showSetupTip(root, "Drag this window to the projector, then click Full screen, at the top right.");
     this.showWindowed();
 
     window.addEventListener("keydown", this.onKeyDown, { capture: true });
@@ -565,6 +569,7 @@ export class Presentation {
     this.view.wipe();
     this.root.hidden = true;
     this.root.classList.remove("windowed", "setup");
+    this.dropTip?.();
     navigator.keyboard?.unlock?.();
     void this.wakeLock?.release().catch(() => {});
     this.wakeLock = null;
@@ -687,7 +692,10 @@ export class Presentation {
     const windowed = document.fullscreenElement !== this.root && document.fullscreenEnabled && !APPLE_TOUCH;
     const was = this.root.classList.contains("windowed");
     this.root.classList.toggle("windowed", windowed);
-    if (!windowed) this.root.classList.remove("setup");
+    if (!windowed) {
+      this.root.classList.remove("setup");
+      this.dropTip?.(); // it is full screen now: the note has been followed
+    }
     if (windowed && !was) this.view.wake();
   }
 

@@ -25,6 +25,8 @@ export type LocalFrame =
   | { k: "deck"; deck: PresenterDeck }
   /** Something the presenter should know, shown briefly. Never shown to the audience. */
   | { k: "notice"; text: string }
+  /** What this window still needs done to it, shown over it until put away. */
+  | { k: "tip"; text: string }
   /** The talk is over: the presenter window drops everything and closes. */
   | { k: "end" }
   /** Esc twice in the presenter window: the slides come down too, back to the choice of views. */

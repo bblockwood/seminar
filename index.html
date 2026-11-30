@@ -12,6 +12,7 @@
     <!-- Added to an iPad's or phone's Home Screen, the page opens without the browser's bars. -->
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/icon-180.png" />
+    <link rel="icon" type="image/png" href="/icon-180.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -52,7 +53,7 @@
             <input id="file" type="file" accept="application/pdf,.pdf" />
           </label>
           <div id="drop" class="drop">or drop a PDF here</div>
-          <p class="hint">The PDF is not uploaded or stored anywhere. It opens in this browser, and you get a talk code for your other devices.</p>
+          <p class="hint">The PDF is not uploaded or stored anywhere. It opens in this browser, and you get a Seminar code for your other devices.</p>
         </section>
         <section id="samples" class="card">
           <h2>New here? Take a tour with a sample deck</h2>
@@ -68,7 +69,7 @@
         <section class="card">
           <h2>Already have a talk open on another device?</h2>
           <form id="code-form">
-            <label for="code">Enter its talk code here</label>
+            <label for="code">Enter its Seminar code here</label>
             <div class="code-row">
               <input
                 id="code"
@@ -100,7 +101,7 @@
         <div id="preview" class="slide preview"></div>
         <p id="local-line" class="phone-status ok">Slides loaded locally: they keep working here if the network fails.</p>
         <p id="code-line" class="code-line" hidden>
-          Talk code: <strong id="code-shown"></strong>
+          Seminar code: <strong id="code-shown"></strong>
           <button id="reveal-code" type="button">Display code</button>
         </p>
         <p id="phone-status" class="phone-status off"></p>
@@ -114,9 +115,8 @@
         <div class="views">
           <button id="start" class="primary">Audience view<small>the slides, full screen</small></button>
           <button id="presenter" class="primary">Presenter view<small>notes, controls</small></button>
-          <button id="both" class="primary">Both views<small id="both-small">on two screens</small></button>
+          <button id="both" class="primary">Both views<small id="both-small">for two screens</small></button>
         </div>
-        <p id="both-note" class="hint both-note"></p>
         <p id="fs-problem" class="problem" hidden>
           This browser refused full screen. Press <kbd id="fs-key">F11</kbd> to make the browser full screen yourself, then:
           <button id="start-windowed">Audience view in this window</button>
@@ -128,7 +128,7 @@
             <kbd>→</kbd> <kbd>Space</kbd> <kbd>Page Down</kbd> next · <kbd>←</kbd> <kbd>Page Up</kbd> previous ·
             <kbd>Shift</kbd>+<kbd>→</kbd>/<kbd>←</kbd> next/previous frame · number then <kbd>Enter</kbd> jump to frame ·
             <kbd>Delete</kbd> back after a jump · <kbd>B</kbd> black · <kbd>W</kbd> whiteboard · <span id="key-clock"><kbd>T</kbd> pause clock ·</span>
-            <kbd>Esc</kbd> twice to come back to this page · <kbd>F5</kbd> here (a clicker's start button) to show the same view again, where the talk stands
+            <kbd>Esc</kbd> twice to come back to this page · <kbd>F5</kbd> here (a clicker's start button) reenters where you left off
           </p>
           <p class="hint">In the presenter view, type <kbd>?</kbd> to see the keys at any time.</p>
         </section>
@@ -279,7 +279,7 @@
           </header>
           <div class="rows">
             <div class="row" id="row-code">
-              <span>Talk code</span>
+              <span>Seminar code</span>
               <strong id="sheet-code" class="sheet-code"></strong>
             </div>
             <div class="row" id="row-join">

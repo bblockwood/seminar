@@ -46,7 +46,7 @@ Do this once, about 30 minutes total. Fable handles everything else. Dashboard m
 
 **Cost.** The free plan has hard daily limits, and exceeding them makes requests fail rather than billing you. A talk's relay traffic is a few thousand tiny messages, far below the limits.
 
-## 3. Your talk codes
+## 3. Your Seminar codes
 
 - **Where they live.** Codes are stored only on your Mac, in `~/.config/seminar/codes.json`.
   - Back that file up, e.g. into your password manager's secure notes.

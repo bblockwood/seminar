@@ -87,7 +87,7 @@ export class LocalHub {
         if (this.hint) {
           const text = this.hint;
           this.hint = null;
-          window.setTimeout(() => this.post({ k: "notice", text }), 1200); // once its view is up
+          window.setTimeout(() => this.post({ k: "tip", text }), 1200); // once its view is up
         }
         break;
       case "msg": {

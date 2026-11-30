@@ -1152,3 +1152,16 @@ Known issues:
 5. On the iPhone and iPad: delete the old Lectern icon from the Home Screen and add the new address again (the tour's frame 19 has the steps). Remembered talks must be entered once more.
 6. Publish any deck once (`npm run publish -- <file.pdf>`): it should print the `/seminar` address, and your codes should still be there (the tool moves `~/.config/lectern` to `~/.config/seminar`).
 7. Optional, to remove the old name from the relay's address: in `relay/wrangler.toml` set `name = "seminar-relay"`, run `npm --prefix relay run deploy`, put the new `wss://seminar-relay.<your-subdomain>.workers.dev` address in `.env.production`, push, and delete the old worker in the Cloudflare dashboard (Workers & Pages → `lectern-relay` → Settings → Delete). Talks in progress drop for a moment when the site redeploys.
+
+### W11.1. Seminar code; notes on the two windows; a tab icon (2026-11-30)
+
+1. **The page where a view is chosen:** "F5 here (a clicker's start button) reenters where you left off".
+2. **"Seminar code"** replaces "talk code" in the app, the sample deck, the tools and the README.
+3. **A packed copy's icon:** the desktop icon can't be set from inside an HTML file (see `decisions.md`). The browser tab now shows the Seminar icon, for a packed copy and for the site.
+4. **Both views** reads "for two screens"; the paragraph under the buttons is gone. In Safari and Firefox each of the two windows opens with a note over it saying where it goes; the × or a click puts it away.
+
+Verification: build; 303 unit tests; 51 e2e tests (the two-window test checks both notes, that a click only closes one, and the ×).
+
+**Ben checklist**
+1. In Safari on the Mac with a second display: click **Both views**. Each window should show its note. Drag the slides window across, click **Full screen** on it (the note should go by itself), and close the presenter window's note with the ×.
+2. Open a packed copy in Chrome on a classroom PC: its tab should show the Seminar icon.

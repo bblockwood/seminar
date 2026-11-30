@@ -1,4 +1,4 @@
-// Talk codes (SPEC §3). A code is whatever Ben chose at publish time, usually one word.
+// Seminar codes (SPEC §3). A code is whatever Ben chose at publish time, usually one word.
 // This file has no imports so the tools can load it directly under Node.
 
 /** Lowercase, trim, and treat any run of spaces or hyphens as one hyphen. */

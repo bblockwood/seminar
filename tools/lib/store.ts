@@ -1,4 +1,4 @@
-// The code store: ~/.config/seminar/codes.json, mode 0600. The only place talk codes are kept.
+// The code store: ~/.config/seminar/codes.json, mode 0600. The only place Seminar codes are kept.
 import { chmodSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { configDir } from "./config.ts";

@@ -1,5 +1,5 @@
 // Relay protocol (SPEC §8). The relay forwards opaque binary frames; everything here is end to
-// end between devices that know the talk code. WebCrypto only, no DOM.
+// end between devices that know the Seminar code. WebCrypto only, no DOM.
 import type { AudienceMode, Command, SessionState } from "./session";
 import { elapsedMs, inkLayer } from "./session";
 import { MAX_COUNTDOWN_MS } from "./duration";
@@ -65,7 +65,7 @@ export interface StateBody {
   readonly ink: number;
   /**
    * Random id of this talk session. Commands, ink, pointer and end messages must quote it in
-   * `to`, so frames recorded in an earlier session of the same talk code cannot be replayed.
+   * `to`, so frames recorded in an earlier session of the same Seminar code cannot be replayed.
    */
   readonly session: string;
   /** What the host itself shows, and when (its clock, ms) its connection opened: see `outranks`. */

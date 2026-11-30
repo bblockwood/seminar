@@ -320,7 +320,6 @@ test("an ordinary deck shows no split line; mirrored displays get a one-line not
   await expect(page.locator("#modes")).toBeHidden();
   await expect(page.locator("#both")).toBeDisabled();
   await expect(page.locator("#both-small")).toHaveText("(requires two screens)");
-  await expect(page.locator("#both-note")).toBeHidden();
   await context.close();
 });
 
@@ -334,7 +333,7 @@ test("a browser that cannot place windows (Safari, Firefox): Both views opens tw
   await byCode(main);
   await expect(main.locator("#ready")).toBeVisible();
   await expect(main.locator("#both")).toBeEnabled();
-  await expect(main.locator("#both-note")).toContainText("in two windows");
+  await expect(main.locator("#both-small")).toHaveText("for two screens");
 
   // One click: the presenter view opens in a second window, the slides start in this one.
   const [presenter] = await Promise.all([context.waitForEvent("page"), main.locator("#both").click()]);
@@ -344,7 +343,15 @@ test("a browser that cannot place windows (Safari, Firefox): Both views opens tw
   await expect(main.locator("#audience .fs-button")).toBeVisible(); // and it stays until used
   await main.waitForTimeout(2500);
   await expect(main.locator("#audience .fs-button")).toBeVisible();
-  await expect(presenter.locator("#link")).toHaveText("Drag the slides window to the projector, then click Full screen on it.");
+  // Each window says what to do with it, over itself. A click anywhere puts the note away and
+  // does nothing else; the × does the same.
+  await expect(main.locator(".setup-tip")).toContainText("Drag this window to the projector, then click Full screen");
+  await expect(presenter.locator(".setup-tip")).toContainText("keep it on your own screen");
+  await main.mouse.click(200, 600);
+  await expect(main.locator(".setup-tip")).toHaveCount(0);
+  expect(await roomPage(main)).toBe(0); // the click did not step the slides
+  await presenter.locator(".setup-tip .x").click();
+  await expect(presenter.locator(".setup-tip")).toHaveCount(0);
   await expect(presenter.locator("#swap")).toBeHidden(); // nothing to swap: the windows are placed by hand
   await expect(presenter.locator("#fs")).toBeVisible(); // this window can fill its screen, on a click
 

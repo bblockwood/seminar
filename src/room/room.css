@@ -50,10 +50,7 @@ kbd {
   font-size: 1.05rem;
   font-weight: 600;
 }
-.both-note {
-  margin: 0.5rem 0 0;
-}
-/* "Talk code: maple", or dots and a button where the code should not sit on screen. */
+/* "Seminar code: maple", or dots and a button where the code should not sit on screen. */
 .code-line {
   font-size: 1.3rem;
   margin: 0.6rem 0 0.4rem;
@@ -521,4 +518,46 @@ kbd {
     flex-direction: column;
     align-items: flex-start;
   }
+}
+
+/* A note over a window that still needs something done to it (Both views, placed by hand). */
+.setup-tip {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 1rem;
+  background: rgb(0 0 0 / 0.2);
+  cursor: default;
+}
+.setup-tip-panel {
+  position: relative;
+  box-sizing: border-box;
+  max-width: 27rem;
+  padding: 1.1rem 3rem 1.1rem 1.3rem;
+  border: 1px solid rgb(255 255 255 / 0.35);
+  border-radius: 0.8rem;
+  background: rgb(24 24 27 / 0.8);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  color: #fff;
+  font-size: 1.05rem;
+  line-height: 1.4;
+  box-shadow: 0 1rem 3rem rgb(0 0 0 / 0.4);
+}
+.setup-tip-panel p {
+  margin: 0;
+}
+.setup-tip-panel .x {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  color: #fff;
+  border: 1px solid rgb(255 255 255 / 0.35);
+}
+/* The button the note points at stays above it. */
+.audience.windowed.setup .fs-button {
+  z-index: 26;
 }

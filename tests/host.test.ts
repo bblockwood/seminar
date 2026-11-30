@@ -71,7 +71,7 @@ describe("SessionHost", () => {
 
   it("ignores commands, ink, pointer and end that do not quote this session", () => {
     const t = setup();
-    // A frame recorded in an earlier session of the same talk code carries the old session id, or none.
+    // A frame recorded in an earlier session of the same Seminar code carries the old session id, or none.
     for (const to of [null, "0000000000000000"]) {
       t.host.receive({ ...t.from(A, next, to) });
       t.host.receive({ ...t.from(A, { type: "end", body: {} }, to) });

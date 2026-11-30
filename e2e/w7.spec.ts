@@ -7,7 +7,7 @@ async function openSample(page: Page): Promise<void> {
   await page.goto("./");
   // The deck's LaTeX source is offered beside it.
   const source = await page.request.get(await page.locator("#sample-tour-tex").evaluate((a: HTMLAnchorElement) => a.href));
-  expect(await source.text()).toContain("\\title{A tour of Onslide}");
+  expect(await source.text()).toContain("\\title{A tour of Seminar}");
   await page.locator("#sample-tour").click();
   await expect(page.locator("#local-line")).toHaveText(/^Slides loaded locally/);
   await page.locator("#presenter").click();

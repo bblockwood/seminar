@@ -44,7 +44,7 @@ export function gitIn(cwd: string, extraEnv: Record<string, string> = {}): Git {
 
 /** Applies a change to the decks branch on `remote` and force-pushes it. Returns the new commit. */
 export function updateDecksBranch(change: DeckChange, repo: string = REPO_ROOT, remote = "origin"): string {
-  const tmp = mkdtempSync(path.join(os.tmpdir(), "onslide-index-"));
+  const tmp = mkdtempSync(path.join(os.tmpdir(), "seminar-index-"));
   try {
     const git = gitIn(repo, { GIT_INDEX_FILE: path.join(tmp, "index") });
 

@@ -1,19 +1,19 @@
 # Progress
 
-## W0. Onslide-PC smoke test
+## W0. Seminar-PC smoke test
 
 ### Plan (2026-11-26)
 
 Goal: learn what a locked-down classroom PC's browser actually allows, before building anything real. Everything under `w0/` and `src/w0/` is throwaway. The relay, the workflow and the build setup are kept.
 
 1. **Scaffold.**
-   - Vite + TypeScript (strict), base `/onslide/`, multi-page build: `/onslide/` (placeholder), `/onslide/w0/` (room PC test), `/onslide/w0/phone/` (phone test).
+   - Vite + TypeScript (strict), base `/seminar/`, multi-page build: `/seminar/` (placeholder), `/seminar/w0/` (room PC test), `/seminar/w0/phone/` (phone test).
    - PDF.js self-hosted: the worker is bundled, and cMaps, standard fonts and wasm decoders are copied from `node_modules` into `public/pdfjs/` at build time.
    - CSP `<meta>` on every page: scripts and workers from self only, connections to self plus the relay origin only.
    - Vitest for unit tests, Playwright (Chromium) for e2e.
 2. **Relay (`relay/`), built to SPEC §8.3 now** since it is not throwaway: `/room/:id` → Durable Object (SQLite-backed, hibernating WebSockets), origin allow-list, 8 sockets per room, 64 KB binary frames only, 120 frames/s per socket, 2 h idle close, `/health`.
 3. **Pages workflow** (`.github/workflows/deploy.yml`): build, copy `d/` from the `decks` branch if it exists, deploy.
-4. **Room PC test page (`/onslide/w0/`).** One page, numbered tests, each showing its own result:
+4. **Room PC test page (`/seminar/w0/`).** One page, numbered tests, each showing its own result:
    - PDF.js renders a bundled Beamer deck (`fixtures/overlays.pdf`); reports render times.
    - Start → fullscreen.
    - Keyboard lock for Esc; Esc twice within 1 s exits.
@@ -22,7 +22,7 @@ Goal: learn what a locked-down classroom PC's browser actually allows, before bu
    - Key log: every keydown with `key`, `code`, `keyCode`, for clicker codes.
    - Relay: pairs with the phone by a 6-digit number, answers pings.
    - A plain-text report that can be sent to the phone through the relay, so Ben doesn't have to copy anything off the classroom PC by hand.
-5. **Phone test page (`/onslide/w0/phone/`).** Enter the 6-digit number; shows relay status, RTT (last, median, max), Next/Prev buttons that drive the room page, wake lock, and the received report with Copy/Share.
+5. **Phone test page (`/seminar/w0/phone/`).** Enter the 6-digit number; shows relay status, RTT (last, median, max), Next/Prev buttons that drive the room page, wake lock, and the received report with Copy/Share.
 6. **Cache test (SPEC §4.5).** `tools/w0-cachetest.mjs` force-pushes a fresh `current.json` to the orphan `decks` branch, triggers the workflow, and times how long the new file takes to appear with and without the `?t=` query. Fable runs this after the first deploy and records the result in `docs/decisions.md`.
 7. **Deploy** Pages and the relay once Ben confirms Cloudflare and Pages are set up.
 8. **Ben checklist** for the classroom PC, below.
@@ -31,7 +31,7 @@ W0 relay messages are unencrypted JSON in binary frames. No deck, code or secret
 
 ### Done (2026-11-26)
 
-- Scaffold: Vite 8 + TypeScript 7 (strict), base `/onslide/`, three pages (`/onslide/`, `/onslide/w0/`, `/onslide/w0/phone/`), PDF.js 6 self-hosted, CSP `<meta>` on every page.
+- Scaffold: Vite 8 + TypeScript 7 (strict), base `/seminar/`, three pages (`/seminar/`, `/seminar/w0/`, `/seminar/w0/phone/`), PDF.js 6 self-hosted, CSP `<meta>` on every page.
 - Relay (`relay/`): built to SPEC §8.3, not a throwaway. Runs locally under `wrangler dev`.
 - Pages workflow: build, unit tests, add `d/` from the `decks` branch when it exists, deploy.
 - W0 room page and phone page, as planned above.
@@ -41,7 +41,7 @@ W0 relay messages are unencrypted JSON in binary frames. No deck, code or secret
 ### Deployed (2026-11-26)
 
 - Relay: `https://lectern-relay.bblockwood.workers.dev` (`/health` returns `ok`; other origins get 403).
-- Site: `https://benlockwood.com/onslide/w0/` and `https://benlockwood.com/onslide/w0/phone`. Checked live with a headless browser: deck renders, phone pairs through the relay, report arrives.
+- Site: `https://benlockwood.com/seminar/w0/` and `https://benlockwood.com/seminar/w0/phone`. Checked live with a headless browser: deck renders, phone pairs through the relay, report arrives.
 - §4.5 cache test passed: a republished `current.json` was live 31–36 s after the push. Details in `docs/decisions.md` and `docs/spikes/W0.md`.
 
 ### Known issues and notes
@@ -58,10 +58,10 @@ Bring: phone, USB clicker. About 10 minutes. Record results in `docs/spikes/W0.m
 
 The page builds a text report as you go, and step 9 sends it to your phone, so you don't need to write much down in the room.
 
-1. **Open the page.** On the classroom PC open Chrome or Edge (note which), in a private/InPrivate window, and go to `benlockwood.com/onslide/w0/`.
+1. **Open the page.** On the classroom PC open Chrome or Edge (note which), in a private/InPrivate window, and go to `benlockwood.com/seminar/w0/`.
    - Expect: a slide titled "Overlays" and, under "1. Slides", green text "Loaded: 23 pages, 9 frames".
    - If the page is blank or says "PDF.js failed", note the message and stop: that is the result.
-2. **Connect the phone.** On your phone (campus Wi-Fi first) open `benlockwood.com/onslide/w0/phone` and type the 6-digit number shown under "5. Phone" on the PC. Tap Connect.
+2. **Connect the phone.** On your phone (campus Wi-Fi first) open `benlockwood.com/seminar/w0/phone` and type the 6-digit number shown under "5. Phone" on the PC. Tap Connect.
    - Expect on the phone: Relay "connected", Room PC "connected", and a Round trip line that updates every second.
    - Tap Next a few times: the slide on the PC should change with no visible delay.
 3. **Keys, windowed.** On the PC, click once on the slide, then press each clicker button once (forward, back, blank-screen, start/stop if it has them). Then on the room keyboard press: → ← Page Down, Page Up, Space, B, F5, Esc.
@@ -139,7 +139,7 @@ Not in W1: notes, presenter view, overview, timer, pointer, phone (W3/W4). Their
 - **Memory.** The cache holds up to 12 full-size pages. At 1080p that is about 100 MB; on a 4K projector about 400 MB. Fine for a lectern PC, but the capacity may need to scale with resolution; to revisit if a 4K room shows trouble.
 - **Leaving full screen without ending.** Where keyboard lock isn't available (Firefox, Safari), one Esc leaves full screen. The talk carries on in the window, and the next key press goes back to full screen. See `docs/decisions.md`.
 - **Debug overlay** (Ctrl+Shift+D) is presenter-view only per SPEC §6.4, so it waits for W4. The measurements it will show are already recorded.
-- The W0 pages are still deployed at `/onslide/w0/` for the remaining classroom tests.
+- The W0 pages are still deployed at `/seminar/w0/` for the remaining classroom tests.
 
 ### Ben checklist: W1
 
@@ -147,7 +147,7 @@ Part A can be done now on your Mac. Part B is for the next time you are at a cla
 
 **A. On your Mac (5 minutes)**
 
-1. Open `benlockwood.com/onslide/` in Chrome. Click **Open a PDF from this computer** and pick a real talk of yours, ideally one with overlays and appendix links.
+1. Open `benlockwood.com/seminar/` in Chrome. Click **Open a PDF from this computer** and pick a real talk of yours, ideally one with overlays and appendix links.
    - Expect: its title, and "N frames, M pages". Check N matches the frame number on your last slide.
 2. Click **Start**. Expect: the first slide, full screen, instantly, and nothing else on screen.
 3. Step through ten slides with → and ←. Expect: no flicker, no half-drawn slide, sharp text.
@@ -161,8 +161,8 @@ Part A can be done now on your Mac. Part B is for the next time you are at a cla
 
 **B. On a classroom PC, with the clicker (10 minutes)**
 
-1. Do the W0 checklist first at `benlockwood.com/onslide/w0/` (steps 3–7 especially: clicker key codes and the two-screen test).
-2. Put a real talk on a USB stick, or open one from your email or cloud storage in the browser's download folder. Open `benlockwood.com/onslide/` in a private window, click **Open a PDF from this computer**, pick it, click **Start**.
+1. Do the W0 checklist first at `benlockwood.com/seminar/w0/` (steps 3–7 especially: clicker key codes and the two-screen test).
+2. Put a real talk on a USB stick, or open one from your email or cloud storage in the browser's download folder. Open `benlockwood.com/seminar/` in a private window, click **Open a PDF from this computer**, pick it, click **Start**.
 3. Run the talk's first few minutes with the clicker only. Note any button that does nothing or does the wrong thing, especially blank-screen and start/stop.
 4. Look at the projector from the back of the room: sharpness, colours, slide size, black bars.
 5. Leave it idle for 15 minutes on one slide: the screen should not sleep or lock. (Some PCs enforce a lock by policy; note it if so.)
@@ -188,7 +188,7 @@ Write results under a "W1" heading in `docs/spikes/W0.md` or a new `docs/spikes/
    - `payload.ts`: the stored ZIP with `deck.pdf`, `meta.json`, `notes.json`, `deck.pdfpc`.
    - `pptx.ts`: PowerPoint notes extraction (Native §5.1(5)).
 2. **Test vectors.** `fixtures/crypto-vectors.json` and `fixtures/encrypted-sample.bin`, produced by a separate reference implementation (Node's OpenSSL bindings, not WebCrypto), and checked by the same core code in Node (Vitest) and in the browser (Playwright).
-3. **Tools:** `npm run publish`, `npm run codes`, `npm run revoke`. Codes live only in `~/.config/onslide/codes.json` (mode 0600). The `decks` branch is rewritten as a single commit with git plumbing and force-pushed; the tool then triggers the deploy and, with `--wait`, polls until the deck is live.
+3. **Tools:** `npm run publish`, `npm run codes`, `npm run revoke`. Codes live only in `~/.config/seminar/codes.json` (mode 0600). The `decks` branch is rewritten as a single commit with git plumbing and force-pushed; the tool then triggers the deploy and, with `--wait`, polls until the deck is live.
 4. **Entry screen (SPEC §5.1):** one large code field; "Unlocking…"; fetch `current.json` (no-store, `?t=`) and the `.bin`; decrypt and unzip in memory; title from `meta.json`; plain-language errors. The file picker stays as a secondary option.
 5. **Tests:** unit tests for all of the above; e2e for opening a published deck by code, a wrong code, and the browser side of the vectors.
 6. **Acceptance:** publish a fixture to the real site with `--wait`, open it by code in a headless browser, then revoke it.
@@ -203,7 +203,7 @@ Write results under a "W1" heading in `docs/spikes/W0.md` or a new `docs/spikes/
   - `npm run revoke -- <name|file.pdf>`
 - **Entry screen:** code field, "Unlocking…", fetch, decrypt and unzip in memory, title from `meta.json`, Start. Errors: "No talk found for that code." and "Could not reach the server…". The file picker stays as a secondary option. The bundled test decks now appear in development only.
 - **Tests:** 142 unit and 17 e2e, all passing. They cover the vectors, tamper and wrong-code rejection, the code store's file modes, the decks branch against a real temporary git remote (publish, republish with one rollback copy, second deck, rotation, revoke, always one commit), and in the browser: open by code, wrong code, network failure, damaged file, republish picked up at once, and nothing written to localStorage, sessionStorage, cookies, IndexedDB or Cache Storage.
-- **Acceptance, against the real site:** `npm run publish -- "Onslide Acceptance.pdf" --wait` (a copy of `overlays.pdf`, throwaway code store) reported "Live after 34 s". A headless browser at `https://benlockwood.com/onslide/` got "No talk found" for a wrong code, then opened the deck with its code in 0.8 s and presented it. A republish kept the code and was live in 31 s, with the previous `.bin` kept and the branch still a single commit. `npm run revoke` removed it; the site then returned 404 for it. The `decks` branch is now empty.
+- **Acceptance, against the real site:** `npm run publish -- "Seminar Acceptance.pdf" --wait` (a copy of `overlays.pdf`, throwaway code store) reported "Live after 34 s". A headless browser at `https://benlockwood.com/seminar/` got "No talk found" for a wrong code, then opened the deck with its code in 0.8 s and presented it. A republish kept the code and was live in 31 s, with the previous `.bin` kept and the branch still a single commit. `npm run revoke` removed it; the site then returned 404 for it. The `decks` branch is now empty.
 - `tools/w0-cachetest.mjs` is deleted: it replaces the `decks` branch, which is unsafe now that real decks live there.
 
 ### Known issues and notes
@@ -225,15 +225,15 @@ All on your Mac; about 10 minutes.
    npm run publish -- ~/path/to/talk.pdf --code bunching --wait
    ```
    Use whatever word suits the talk; without `--code` it uses the file name.
-   - Expect: "Published “…”: N pages", then "Live after about 30 s", then a line starting `Code: bunching → https://benlockwood.com/onslide`.
-2. **Open it.** In a private Chrome window open `benlockwood.com/onslide`, type the code, press Enter.
+   - Expect: "Published “…”: N pages", then "Live after about 30 s", then a line starting `Code: bunching → https://benlockwood.com/seminar`.
+2. **Open it.** In a private Chrome window open `benlockwood.com/seminar`, type the code, press Enter.
    - Expect: "Unlocking…" for about a second, then the talk's title and frame count. Click **Start** and step through a few slides.
 3. **Wrong code.** Press Esc twice, type a wrong word. Expect: "No talk found for that code."
 4. **Republish.** Change a slide, recompile, and run the same publish command again, without `--code`. Expect: the same code is printed. Open it again and check the change is there.
 5. **Sidecars, if you have a talk with them.** Publish a PDF that has a `.pdfpc` or `.lectern.json` (or a `.pptx`) next to it. Expect: a line like "pdfpc file: …" or "PowerPoint notes: N slides with notes". If you have a PowerPoint export with notes and a hidden slide, please copy the `.pdf` and `.pptx` to `fixtures/ppt-export.*` so it becomes fixture 9.
 6. **List and revoke.** `npm run codes` should list the deck. Then `npm run revoke -- ~/path/to/talk.pdf`, wait a minute, and check the code now gives "No talk found".
-7. **Check the code store.** `ls -l ~/.config/onslide/codes.json` should show `-rw-------`. Back the file up as SETUP.md §3 suggests.
-8. **Phone.** Open `benlockwood.com/onslide` on your phone and enter a code: it should open and show slides. (The phone remote itself is W3; this only checks that the phone can decrypt a deck.)
+7. **Check the code store.** `ls -l ~/.config/seminar/codes.json` should show `-rw-------`. Back the file up as SETUP.md §3 suggests.
+8. **Phone.** Open `benlockwood.com/seminar` on your phone and enter a code: it should open and show slides. (The phone remote itself is W3; this only checks that the phone can decrypt a deck.)
 
 ---
 
@@ -253,7 +253,7 @@ All on your Mac; about 10 minutes.
    - `markdown.ts`: the small Markdown subset notes use, rendered to escaped HTML.
 2. **Shared:** `relay-client.ts` (encrypts, orders, reconnects with backoff 0.5–10 s and jitter, measures round trips) and a slide surface the phone and, later, the presenter view both use.
 3. **Room PC:** connects to the relay when a deck is opened by code. Shows "Phone can connect" or "Phone unavailable: keyboard and clicker only" on the entry screen. While presenting it applies commands from the phone, broadcasts `state` after every change and every 5 s, answers pings, draws the phone's pointer, and ends on `end`. It never waits on the relay.
-4. **Phone remote (`/onslide/remote`):** code entry, optional "Remember on this device", `#c=` deep link. The phone decrypts the deck itself. Portrait console: current slide with frame and build, next slide, notes, timer, large Prev/Next; swipe to step, long-press and drag for the pointer, tap a link to follow it; thumbnail sheet with private preview and Show; Back, Black, Freeze; End talk with a confirm. Reconnects by itself and resyncs.
+4. **Phone remote (`/seminar/remote`):** code entry, optional "Remember on this device", `#c=` deep link. The phone decrypts the deck itself. Portrait console: current slide with frame and build, next slide, notes, timer, large Prev/Next; swipe to step, long-press and drag for the pointer, tap a link to follow it; thumbnail sheet with private preview and Show; Back, Black, Freeze; End talk with a confirm. Reconnects by itself and resyncs.
 5. **Measurement.** Each command is acknowledged in the `state` that follows it, so the phone can show a measured tap → slide time alongside the ping round trip.
 6. **Tests:** unit tests for protocol, timer, notes and markdown; e2e with a room page and a phone page talking through the local relay, including a dropped connection.
 
@@ -261,8 +261,8 @@ All on your Mac; about 10 minutes.
 
 - **Core:** `protocol.ts` (encrypted frames, `sid`/`seq` replay and reorder filtering, strict message validation), the talk clock in `session.ts`, `notes.ts`, `markdown.ts`.
 - **Shared:** `relay-client.ts`, `slide-surface.ts`, `deck-notes.ts`.
-- **Room PC:** `room-link.ts`; the presentation applies phone commands, broadcasts `state` after every change and every 5 s, answers pings, draws the pointer (red dot with glow and a short trail, gone 2 s after it stops), and ends on `end`. The entry screen shows "Phone can connect: benlockwood.com/onslide/remote" or "Phone unavailable: keyboard and clicker only".
-- **Phone remote** at `/onslide/remote`: everything in the plan above. The "More" sheet also has clock pause/reset, White, Forward, notes size, the measured connection numbers, "Close remote" and "End talk…".
+- **Room PC:** `room-link.ts`; the presentation applies phone commands, broadcasts `state` after every change and every 5 s, answers pings, draws the pointer (red dot with glow and a short trail, gone 2 s after it stops), and ends on `end`. The entry screen shows "Phone can connect: benlockwood.com/seminar/remote" or "Phone unavailable: keyboard and clicker only".
+- **Phone remote** at `/seminar/remote`: everything in the plan above. The "More" sheet also has clock pause/reset, White, Forward, notes size, the measured connection numbers, "Close remote" and "End talk…".
 - **Tests:** 189 unit and 23 e2e, all passing. The W3 e2e tests run a room page and a phone page through the local relay with real encryption: stepping from the phone and from the room keyboard, notes from the PDF and the `.pdfpc` file, the 30-minute countdown, swipe, thumbnail preview then Show, Back, Black, Freeze, the pointer, clock pause, End talk; that only ciphertext crosses the relay; that the phone reconnects and resyncs by itself after a dropped connection; that the room PC presents normally with the relay unreachable; the `#c=` link; the "Slides updated — reload?" banner; and remember/forget on the phone.
 - A bug found by the tests and fixed: sheets left open when a talk was closed stayed open when the next one was opened.
 
@@ -279,9 +279,9 @@ All on your Mac; about 10 minutes.
 
 ### Live check (2026-11-26)
 
-Against `https://benlockwood.com/onslide/` and the deployed relay, with a throwaway deck (published, then revoked) and headless Chromium for both the room page and a phone-sized page on Ben's Mac:
+Against `https://benlockwood.com/seminar/` and the deployed relay, with a throwaway deck (published, then revoked) and headless Chromium for both the room page and a phone-sized page on Ben's Mac:
 
-- Room PC: "Phone can connect: benlockwood.com/onslide/remote". Phone: "Room PC is ready: click Start there", then "Connected to room PC" after Start.
+- Room PC: "Phone can connect: benlockwood.com/seminar/remote". Phone: "Room PC is ready: click Start there", then "Connected to room PC" after Start.
 - 18 Next/Prev taps from the phone: **ping 64 ms, tap → slide 39 ms (median)**; the room PC drew each within 0–1 ms of receiving the command.
 - End talk from the phone returned the room PC to the code entry screen.
 - The phone page contacted only `benlockwood.com` and the relay. No console errors on either page.
@@ -294,9 +294,9 @@ You need a published talk (ideally one with notes and an appendix link), your ph
 
 **A. Connect**
 
-1. On the computer, open `benlockwood.com/onslide` in a private window, type the talk's code, and wait for the title.
-   - Expect under the Start button: a green dot and "Phone can connect: benlockwood.com/onslide/remote".
-2. On the phone, open `benlockwood.com/onslide/remote`. Type the same code, tick **Remember on this device**, tap **Open**.
+1. On the computer, open `benlockwood.com/seminar` in a private window, type the talk's code, and wait for the title.
+   - Expect under the Start button: a green dot and "Phone can connect: benlockwood.com/seminar/remote".
+2. On the phone, open `benlockwood.com/seminar/remote`. Type the same code, tick **Remember on this device**, tap **Open**.
    - Expect: the first slide, and at the top "Room PC is ready: click Start there".
 3. On the computer click **Start**.
    - Expect on the phone within a second: "Connected to room PC · NN ms" with a green dot, and the clock running at top right.
@@ -320,7 +320,7 @@ You need a published talk (ideally one with notes and an appendix link), your ph
 14. Switch the phone to another app for a minute and come back. Same expectation.
 15. Put the phone in airplane mode. On the computer, keep presenting with the arrow keys: it must be completely unaffected. Turn airplane mode off: the phone should reconnect and show the current slide.
 16. Turn the phone's Wi-Fi off so it uses cellular: it should reconnect by itself.
-17. Close the phone's browser tab completely, then open `benlockwood.com/onslide/remote` again: the talk should be listed under "Saved on this phone"; one tap reopens it, on the current slide.
+17. Close the phone's browser tab completely, then open `benlockwood.com/seminar/remote` again: the talk should be listed under "Saved on this phone"; one tap reopens it, on the current slide.
 18. Tap **More**, **End talk…**, **End talk**. Expect: the computer leaves full screen and returns to the code entry page.
 
 **D. The acceptance measurement, on campus Wi-Fi** (phone on campus Wi-Fi, room PC on the classroom network)
@@ -376,14 +376,14 @@ Part A needs only your Mac. Part B needs two screens showing different things: a
 
 **A. Notes split, on one screen (only if you have a Beamer deck with `show notes on second screen`)**
 
-1. Open `benlockwood.com/onslide`, click **open a PDF from this computer**, and pick such a deck.
+1. Open `benlockwood.com/seminar`, click **open a PDF from this computer**, and pick such a deck.
    - Expect: "Beamer notes found on the right of each page: the audience will see only the slide part."
 2. Click **Start**: only the slide half should be on screen. Esc twice.
 3. Open it again, click **Show the whole page instead**, Start: the whole page, notes panel included.
 
 **B. Two screens**
 
-4. With the second screen attached and extended, open `benlockwood.com/onslide` on your own screen (not the projector) and open a talk by its code.
+4. With the second screen attached and extended, open `benlockwood.com/seminar` on your own screen (not the projector) and open a talk by its code.
    - Expect: a "Screens" box with "This screen only" and "Two screens: slides on the projector, notes and controls here". If you instead see "One screen found…", the displays are mirrored: note that, switch to extend, and reload.
 5. Choose **Two screens**. Click **Choose screens** (or Start). The browser asks "…wants to manage windows on all your displays": click **Allow**.
    - Expect: both screens listed, with the external one preselected for slides. If the wrong one is selected, pick the other.
@@ -442,7 +442,7 @@ Please record results in `docs/spikes/W4.md`. Steps 5–6 are the ones I could n
 - **PDF.js's optional files** (character maps, JPEG 2000 and JBIG2 decoders, standard fonts) are cached the first time a deck needs them, not ahead of time. A deck that needs one of them for the first time while offline would show that content wrongly. Opening the deck once online on the same device, as SETUP.md's pre-talk dry run does, avoids this.
 - **The service worker updates on the next visit:** after a deploy, pages are fetched fresh (network first), so a reload always gets the new version when online.
 - **Swap displays is still untried on real hardware** (see the note after W4).
-- **The W0 test pages are still deployed** at `/onslide/w0/`. They are the tool for the outstanding classroom checks (clicker key codes on a Windows PC); remove them once those are done.
+- **The W0 test pages are still deployed** at `/seminar/w0/`. They are the tool for the outstanding classroom checks (clicker key codes on a Windows PC); remove them once those are done.
 - `npm run e2e` now also builds and serves a production copy (`.e2e-dist/`, port 4173), which adds a few seconds.
 
 ### Ben checklist: W5
@@ -459,11 +459,11 @@ About 15 minutes. A published talk, your phone, an iPad if you have one, and a c
 6. Tap **Board**. Expect: the room screen turns white. Draw on it. Tap **Board** again to return to the slides, step forward a slide, tap **Board** again: your drawing is still on the board.
 7. Press **C** on the computer's keyboard while ink is showing: it clears on both.
 8. Tap **Draw** again to leave drawing mode, and check that swiping changes slides again.
-9. If you have an iPad and Pencil: open `benlockwood.com/onslide/remote` on it, connect, and repeat step 3 with the Pencil. Note whether resting your palm draws stray marks.
+9. If you have an iPad and Pencil: open `benlockwood.com/seminar/remote` on it, connect, and repeat step 3 with the Pencil. Note whether resting your palm draws stray marks.
 
 **B. Offline**
 
-10. On the phone, with a talk remembered: turn on airplane mode, close the browser tab, and open `benlockwood.com/onslide/remote` again. Expect: the page loads, the talk is listed, and tapping it shows the slides and notes (with "Reconnecting…" at the top, since there is no network).
+10. On the phone, with a talk remembered: turn on airplane mode, close the browser tab, and open `benlockwood.com/seminar/remote` again. Expect: the page loads, the talk is listed, and tapping it shows the slides and notes (with "Reconnecting…" at the top, since there is no network).
 11. On the computer: open a talk by code once. Then turn Wi-Fi off, reload the page, and type the code again. Expect: it opens and presents, with "Phone unavailable: keyboard and clicker only".
 12. Turn the networks back on.
 
@@ -475,13 +475,13 @@ About 15 minutes. A published talk, your phone, an iPad if you have one, and a c
 **D. Still open from earlier**
 
 15. The campus Wi-Fi measurement (W3 part D): phone's **More** → **Connection** line after about 30 taps.
-16. A Windows classroom PC with your clicker: `benlockwood.com/onslide/w0/` for the key codes, then a real talk at `benlockwood.com/onslide`.
+16. A Windows classroom PC with your clicker: `benlockwood.com/seminar/w0/` for the key codes, then a real talk at `benlockwood.com/seminar`.
 
 Results in `docs/spikes/W5.md`, please.
 
 ### Live check (2026-11-26)
 
-Against `https://benlockwood.com/onslide/` and the deployed relay, with a throwaway deck (published, then revoked), in headless Chromium:
+Against `https://benlockwood.com/seminar/` and the deployed relay, with a throwaway deck (published, then revoked), in headless Chromium:
 
 - `sw.js` is served as JavaScript and takes control of the page; the caches then held 18 app files and the deck's 2 encrypted files.
 - A stroke drawn on a phone-sized remote page appeared on the room page's ink layer through the real relay, and was cleared by stepping to the next slide.
@@ -511,7 +511,7 @@ W0–W5 are built. SPEC §10 says the next step is Ben's: use it for a real talk
 - **Ben's results (2026-11-26):** drawing from the presenter window, Swap displays on real screens, and finger drawing on the phone all work (`docs/spikes/W5.md`). MIT License added at Ben's request.
 - **Remaining hardware checks:** Apple Pencil; the campus Wi-Fi latency number; a Windows classroom PC with a clicker; Firefox or Safari as the room browser.
 
-- **W0 test pages removed (Ben, 2026-11-26):** `/onslide/w0/` and `/onslide/w0/phone` are gone from the site and the repo, with their source (`w0/`, `src/w0/`) and tests. Earlier sections of this file that point at those addresses are history. The relay's own checks (origins, room ids) moved into `e2e/w3.spec.ts`. To learn a clicker's key codes on a classroom PC, just present a talk with it: every key the spec lists is handled, and anything that does nothing is worth reporting.
+- **W0 test pages removed (Ben, 2026-11-26):** `/seminar/w0/` and `/seminar/w0/phone` are gone from the site and the repo, with their source (`w0/`, `src/w0/`) and tests. Earlier sections of this file that point at those addresses are history. The relay's own checks (origins, room ids) moved into `e2e/w3.spec.ts`. To learn a clicker's key codes on a classroom PC, just present a talk with it: every key the spec lists is handled, and anything that does nothing is worth reporting.
 
 ---
 
@@ -530,9 +530,9 @@ Ben's decisions:
 1. **Core**
    - `host.ts`: the authoritative side of a talk, with no DOM: applies commands from any presenter view, sends `state`, relays ink, tracks who is connected. The audience window uses it; so does rehearsal.
    - Protocol: `state` gains the room PC's status (relay, connected devices, draw timings) so every presenter view can show it; a new `strokes` message carries ink from the room PC to every presenter view, with a full copy for late joiners; and every talk gets a random **session id** that commands must quote, which closes the replay gap noted in W3.
-2. **One presenter view** (`src/console/`, page `/onslide/present`), replacing `src/remote/` and `src/room/presenter.*`. It talks to the room PC through one small interface with three implementations: the relay (joined by code), a local channel (second window on the room PC), and none at all (rehearsal).
+2. **One presenter view** (`src/console/`, page `/seminar/present`), replacing `src/remote/` and `src/room/presenter.*`. It talks to the room PC through one small interface with three implementations: the relay (joined by code), a local channel (second window on the room PC), and none at all (rehearsal).
 3. **Layouts**, chosen from the window's size: wide (laptop, iPad landscape: slide, next slide and notes side by side), stacked (iPad portrait), compact (phone), and buttons only (phone held sideways). Touch gets swipes and the large buttons; a mouse gets click-to-advance and the hover laser; a pen always draws.
-4. **One way in.** After typing the code at `/onslide`: "Start" shows the slides on this screen; "Presenter view" opens the presenter view on this device. `/onslide/remote` keeps working as an alias.
+4. **One way in.** After typing the code at `/seminar`: "Start" shows the slides on this screen; "Presenter view" opens the presenter view on this device. `/seminar/remote` keeps working as an alias.
 5. **Rehearse.** A presenter view with no room PC can run the talk by itself.
 6. **Tests** rewritten around the one view, then every earlier hand-test repeated by Ben, since this replaces screens he has already checked on real hardware.
 
@@ -540,7 +540,7 @@ Ben's decisions:
 
 - **Core:** `host.ts` (the session host), and in `protocol.ts` the room status in `state`, `strokes` messages, and session ids.
 - **Audience window:** `presentation.ts` rewritten around the host, with pluggable connections: the relay (`room-link.ts`) and a second window (`local-hub.ts`, which also places the window and swaps displays).
-- **Presenter view:** `src/console/` (`console.ts`, `client.ts`, `main.ts`, `console.css`), page `/onslide/present`. Removed: `src/remote/`, `src/room/presenter.ts`, their pages and styles. `/onslide/remote` is a redirect.
+- **Presenter view:** `src/console/` (`console.ts`, `client.ts`, `main.ts`, `console.css`), page `/seminar/present`. Removed: `src/remote/`, `src/room/presenter.ts`, their pages and styles. `/seminar/remote` is a redirect.
 - **Four layouts** from one page, switched live as the window changes.
 - **New capabilities that fall out of the merge:**
   - A laptop or tablet joined by code gets the full view: overview, search, laser, drawing, timings panel.
@@ -563,9 +563,9 @@ Ben's decisions:
 
 ### Ben checklist: W6
 
-About 20 minutes. A published talk, your laptop, your phone, an iPad if handy, and the second display for part D. Everything is at `benlockwood.com/onslide` (slides) and `benlockwood.com/onslide/present` (presenter view).
+About 20 minutes. A published talk, your laptop, your phone, an iPad if handy, and the second display for part D. Everything is at `benlockwood.com/seminar` (slides) and `benlockwood.com/seminar/present` (presenter view).
 
-**A. Phone, as before** (the old `/onslide/remote` bookmark still works)
+**A. Phone, as before** (the old `/seminar/remote` bookmark still works)
 
 1. Start a talk on a computer by code. On the phone open the presenter view with the same code.
 2. Next/Prev, swipe, press-hold-drag pointer, tap a link: all as before.
@@ -576,7 +576,7 @@ About 20 minutes. A published talk, your laptop, your phone, an iPad if handy, a
 
 **B. Laptop as presenter view** (the main new thing)
 
-7. With the talk still running on the first computer, on your laptop open `benlockwood.com/onslide/present` and type the code.
+7. With the talk still running on the first computer, on your laptop open `benlockwood.com/seminar/present` and type the code.
    - Expect: the slide large on the left, next slide and notes on the right, like the Mac app.
 8. Step with the arrow keys. Click the slide (advances). Tab for the overview; type in the search box; Enter on a result.
 9. Press **L** and move the mouse over the slide: the red dot appears on the room screen. Press **D** and draw with the trackpad or mouse.
@@ -606,14 +606,14 @@ Results in `docs/spikes/W6.md`, please. Parts A and D repeat things that worked 
 
 ### Live check (2026-11-26)
 
-Against `https://benlockwood.com/onslide/` and the deployed relay, with a throwaway deck (published, then revoked), in headless Chromium: a room page, a laptop-sized presenter view at `/onslide/present`, and a phone-sized one that arrived through the old `/onslide/remote` address.
+Against `https://benlockwood.com/seminar/` and the deployed relay, with a throwaway deck (published, then revoked), in headless Chromium: a room page, a laptop-sized presenter view at `/seminar/present`, and a phone-sized one that arrived through the old `/seminar/remote` address.
 
 - Both presenter views connected and stayed in step while each drove the room page in turn.
 - A stroke drawn on the laptop view appeared on the room page's ink layer.
 - The laptop's timings panel showed the room page's draw timings (median 0.2 ms) and both devices.
 - Phone: ping 81 ms, tap → slide 28 ms (median of 8), from a home connection.
 - Esc twice on the laptop ended the talk on the room page. The laptop then rehearsed by itself.
-- `/onslide/presenter/` (the old second-window page) now returns 404, as intended. No page errors.
+- `/seminar/presenter/` (the old second-window page) now returns 404, as intended. No page errors.
 
 ## W6.1. Changes from Ben's W6 tests (2026-11-27)
 
@@ -657,7 +657,7 @@ Ben's idea after W6.1: stop having a "room PC" that runs the talk and "presenter
    - `host.ts`: can start from a state handed over (page, history, mode, clock, ink); counts devices and how many show slides.
    - `session.ts`: the clock starts the first time the slide changes (Ben), not when the talk opens.
    - `protocol.ts`: `hello` says which view a device shows; `state` says the host's view and how long it has been connected; new `bye`.
-2. **One page.** `/onslide/` is the only page: code (or PDF, or a saved talk) → choose **Presenter view** or **Show slides** (this screen, or two screens). `/onslide/present` redirects there. The presenter view's More sheet gets **Show slides…**, which returns to that choice without leaving the talk.
+2. **One page.** `/seminar/` is the only page: code (or PDF, or a saved talk) → choose **Presenter view** or **Show slides** (this screen, or two screens). `/seminar/present` redirects there. The presenter view's More sheet gets **Show slides…**, which returns to that choice without leaving the talk.
 3. **Views attach to the talk.** `src/shared/talk.ts` owns the deck, the relay connection and the peer. The audience view and the presenter view both draw from it. The second window in two-screen mode stays a window of the same device.
 4. **Leaving and ending.** Esc twice on the slides screen, or Close in the presenter view, leaves on that device only (and wipes it); the talk goes on for the others. **End talk** ends it for every device.
 5. Remove what the new model makes meaningless: "Rehearse here", "Waiting for the room PC", the separate presenter entry screen.
@@ -674,7 +674,7 @@ Ben's idea after W6.1: stop having a "room PC" that runs the talk and "presenter
 - **`src/core/host.ts`**: starts from a handed-over state; reports all devices (host first) and how many show slides.
 - **`src/core/session.ts`**: the clock starts with the first slide change.
 - **`src/shared/talk.ts`** (new): the deck, the relay connection and the peer for one device. The slides view (`src/room/presentation.ts`) and the presenter view (`src/console/`) both attach to it.
-- **One page.** `index.html` holds the start page, the slides view and the presenter view; `src/room/main.ts` is the only entry script. `/onslide/present` and `/onslide/remote` redirect, keeping a `#c=` link.
+- **One page.** `index.html` holds the start page, the slides view and the presenter view; `src/room/main.ts` is the only entry script. `/seminar/present` and `/seminar/remote` redirect, keeping a `#c=` link.
 - **Presenter view:** the top line says whether a screen is showing the slides and how many devices are in the talk; **More → Show slides…**; **Leave the talk**; **End talk** (every device). Rehearse, its banner and "Waiting for the room PC" are gone.
 - Removed: `src/console/main.ts`, `src/room/room-link.ts`, the solo and relay presenter clients.
 
@@ -693,17 +693,17 @@ Two gaps the tests found and that are fixed: a key pressed in the first second a
 
 ### Ben checklist: W7
 
-Everything is at `benlockwood.com/onslide` now. About 20 minutes; a laptop, a phone, and a second display.
+Everything is at `benlockwood.com/seminar` now. About 20 minutes; a laptop, a phone, and a second display.
 
 **A. Rehearse on the laptop, phone joins**
 
-1. Laptop: open `/onslide`, type the code, click **Presenter view**. Top line: "No slides screen yet". The clock shows the countdown (or 0:00) and is not running.
+1. Laptop: open `/seminar`, type the code, click **Presenter view**. Top line: "No slides screen yet". The clock shows the countdown (or 0:00) and is not running.
 2. Press →. The clock starts.
-3. Phone: open `/onslide`, type the code (tick Remember), tap **Presenter view**. It should be on the same slide; top line "No slides screen yet · 2 devices". Step from the phone and watch the laptop follow.
+3. Phone: open `/seminar`, type the code (tick Remember), tap **Presenter view**. It should be on the same slide; top line "No slides screen yet · 2 devices". Step from the phone and watch the laptop follow.
 
 **B. The slides screen joins**
 
-4. With A still going, on another computer (or another browser window on the second display): open `/onslide`, type the code. The page should say the talk is open on 2 other devices and at which frame. Click **Show slides**.
+4. With A still going, on another computer (or another browser window on the second display): open `/seminar`, type the code. The page should say the talk is open on 2 other devices and at which frame. Click **Show slides**.
    - Expect: full screen on the slide the rehearsal was on, clock unchanged. Laptop and phone say "Slides showing · 3 devices".
 5. Step from the phone, the laptop, and the slides screen's own keyboard.
 6. Press Esc twice on the slides screen. It returns to the code page. Within a second the laptop and phone say "No slides screen yet · 2 devices" and still work.
@@ -724,10 +724,10 @@ Results in `docs/spikes/W7.md`, please.
 
 ### Live check (2026-11-27)
 
-Against `https://benlockwood.com/onslide/` and the deployed relay, with a throwaway deck (published, then revoked), in headless Chromium, three "devices":
+Against `https://benlockwood.com/seminar/` and the deployed relay, with a throwaway deck (published, then revoked), in headless Chromium, three "devices":
 
 - A laptop-sized page opened the talk first in presenter view: "No slides screen yet", clock at 30:00 and not running until the first step.
-- A phone-sized page arriving through the old `/onslide/present` address joined it on the same slide and drove it (tap → slide 61 ms).
+- A phone-sized page arriving through the old `/seminar/present` address joined it on the same slide and drove it (tap → slide 61 ms).
 - A third page was told the talk was open on 2 other devices and at which frame; **Show slides** took the talk over on that slide, and its own arrow key then moved all three.
 - Esc twice on the slides page returned it to the code page; the laptop was running the talk again 0.8 s later.
 - **End talk** on the phone returned the phone and the laptop to the start page. No page errors.
@@ -754,8 +754,8 @@ Verification: build; 290 unit tests; 40 e2e tests (new: a PDF talk joined by cod
 
 ### Ben checklist: W7.1
 
-1. Phone: open `/onslide`, choose **open a PDF from this device**. The page shows the first slide and "Other devices join with the code …". Tap **Presenter view**: the top line shows the code.
-2. Room computer (or laptop): open `/onslide`, type that code. After "Receiving slides… %" the same page appears. Click **Audience view**. The phone should say "Slides showing · 2 devices" and drive it.
+1. Phone: open `/seminar`, choose **open a PDF from this device**. The page shows the first slide and "Other devices join with the code …". Tap **Presenter view**: the top line shows the code.
+2. Room computer (or laptop): open `/seminar`, type that code. After "Receiving slides… %" the same page appears. Click **Audience view**. The phone should say "Slides showing · 2 devices" and drive it.
 3. Laptop with second display: open a talk, click **Both views** (twice the first time). Check **Swap displays** at the bottom right of the presenter view.
 4. On the slides window, leave full screen (Esc, or the green button on a Mac). Arrow keys should step without going back to full screen. Move the mouse: **Full screen** appears top right; click it.
 
@@ -814,7 +814,7 @@ Verification: build; 295 unit tests (new: outline); 42 e2e tests (new: drop a PD
 
 ### Ben checklist: W8
 
-1. Laptop, `/onslide`: read the start page as a newcomer would. Drag a PDF onto it.
+1. Laptop, `/seminar`: read the start page as a newcomer would. Drag a PDF onto it.
 2. Preview page: the code shows under the slide. Open the same code on the phone: there it is dots, and **Display code** shows it.
 3. Laptop, **Presenter view**: it should fill the screen. Press Esc once (in Chrome it stays full screen; in Safari it leaves, and **Full screen** appears at the top). Press Esc twice: back at the preview page.
 4. Presenter view, a Beamer deck with overlays: **Slides**, step through a frame with builds and watch its thumbnail and build numbers; click a build number; try **Builds**.
@@ -890,7 +890,7 @@ Verification: build; 295 unit tests; 43 e2e tests (new: the touch laser, driven 
 ### Ben checklist: W9.1 (iPad)
 
 1. Safari, presenter view: no full screen, no X. Swipe in every direction on the slide, the bars and the gaps: the page should not move.
-2. Share → **Add to Home Screen**, open Onslide from there, open a talk: it should fill the screen with no Safari bars.
+2. Share → **Add to Home Screen**, open Seminar from there, open a talk: it should fill the screen with no Safari bars.
 3. Drag the vertical divider between the slide and the right column. If it still won't move, tell me whether the slide reacts instead.
 4. Tap **Laser**, touch and drag on the slide, lift. Tap Next while Laser is on.
 5. **Black**, then **White**: your slide follows. Draw on the white screen.
@@ -1000,9 +1000,9 @@ Known issues: items 1 and 2 can't be reproduced in the test browser (a dead conn
 
 ### W10. The packed copy (2026-11-27)
 
-Ben: opening a local file is likely the main use, so a talk should be downloadable from Onslide as one self-contained file for a room PC with no connection.
+Ben: opening a local file is likely the main use, so a talk should be downloadable from Seminar as one self-contained file for a room PC with no connection.
 
-- On the page where a view is chosen, for slides opened from a file on this device: **Download a packed copy**. It saves `<name>.onslide.html`: the app, the PDF reader and the PDF in one file (the PDF plus a third, plus 2.3 MB). It is made in the browser; the PDF goes nowhere.
+- On the page where a view is chosen, for slides opened from a file on this device: **Download a packed copy**. It saves `<name>.seminar.html`: the app, the PDF reader and the PDF in one file (the PDF plus a third, plus 2.3 MB). It is made in the browser; the PDF goes nowhere.
 - Opened from a disk (`file://`) in Chrome or Edge, it opens its slides at once. Audience view, presenter view, keys, clicker, laser, draw, overview all work. Its content security policy allows no request to anywhere.
 - How: a second build (`vite.standalone.config.ts`, `tools/make-standalone.mjs`) makes `standalone.html`, one page with everything inline and a marker where the PDF goes; the site serves it and the page fills it in (`src/core/pack.ts`). `npm run build` does both.
 - Chrome will not start a module worker from a page on disk, so the PDF reader's worker is started as an ordinary worker that imports it (`prepareWorker` in `src/shared/deck.ts`).
@@ -1015,14 +1015,14 @@ Verification: build; 299 unit tests; 47 e2e tests (new: a packed copy opened fro
 
 ### Ben checklist: W10
 
-1. Open a PDF at benlockwood.com/onslide, click **Download a packed copy**, copy the file to a thumb drive.
+1. Open a PDF at benlockwood.com/seminar, click **Download a packed copy**, copy the file to a thumb drive.
 2. On a room PC (ideally with the network cable out or Wi-Fi off), double-click the file. If it opens in another browser, right-click → Open with → Chrome or Edge.
 3. Audience view, clicker, Esc twice, F5. Presenter view.
 4. Tell me if the PC refuses to open local HTML files, or shows a warning: some managed PCs do.
 
 ### W10.1. A sample deck; the Overview button's size (2026-11-27)
 
-- **A sample deck on the opening page:** "New here? Try a sample deck" → **A tour of Onslide**. Nine frames (37 pages) made for this: builds with a note each, an outline with four sections, link buttons into the appendix and back, a plot that animates over 20 builds, and a TikZ diagram that assembles over 5. Source `samples/tour.tex` (`make` in `samples/` rebuilds `public/samples/tour.pdf`, which is committed). It opens like any PDF from the device, so it gets a talk code too. Not offered in a packed copy or a page opened from disk.
+- **A sample deck on the opening page:** "New here? Try a sample deck" → **A tour of Seminar**. Nine frames (37 pages) made for this: builds with a note each, an outline with four sections, link buttons into the appendix and back, a plot that animates over 20 builds, and a TikZ diagram that assembles over 5. Source `samples/tour.tex` (`make` in `samples/` rebuilds `public/samples/tour.pdf`, which is committed). It opens like any PDF from the device, so it gets a talk code too. Not offered in a packed copy or a page opened from disk.
 - **The lit Overview button** (wide presenter view) was drawn at the overview head's larger text size, 17.6px against 16px, so it grew by 6 × 2 px. It now has exactly the unlit button's box.
 
 Verification: build; 299 unit tests; 49 e2e tests (new `e2e/w7.spec.ts`: the sample's notes, outline, builds and a link; the Overview button's box lit and unlit).
@@ -1031,7 +1031,7 @@ Known issue, found while testing and not new: a click on a link in the first mom
 
 ### Ben checklist: W10.1
 
-1. benlockwood.com/onslide → **A tour of Onslide** → Presenter view. Notes, Outline tab, the buttons on frame 3, hold → on frame 4.
+1. benlockwood.com/seminar → **A tour of Seminar** → Presenter view. Notes, Outline tab, the buttons on frame 3, hold → on frame 4.
 2. Press Tab: the Overview button should turn blue and nothing should shift.
 
 ### W10.2. The same clear strip at the top of every screen (2026-11-27)
@@ -1050,11 +1050,11 @@ Ben: on a phone the connection button's text must always fit on one line. In the
 
 Verification: build; 299 unit tests; 51 e2e tests (new: one line at 320 and 390 px wide).
 
-### W10.4. The sample deck teaches Beamer with Onslide (2026-11-27)
+### W10.4. The sample deck teaches Beamer with Seminar (2026-11-27)
 
 Ben's changes to `samples/tour.tex`: the revenue curve is gone; a frame shows how to write notes inside the PDF with `\pdfpcnote` (its own note is a Markdown list with emphasis and code); the diagram is "What content is where"; titles say what each frame teaches ("Overlays become the builds of one frame", "Keyboard shortcuts"); "Any PDF works, but it is built for Beamer"; one frame each on the audience view, the presenter view and the packed copy, each with a screenshot.
 
-- 13 frames, 24 pages, 570 KB. Sections: What Onslide does, The two views, Writing the deck, During the talk, Backup slides (other ways to write notes; a slide to jump to and return from).
+- 13 frames, 24 pages, 570 KB. Sections: What Seminar does, The two views, Writing the deck, During the talk, Backup slides (other ways to write notes; a slide to jump to and return from).
 - The screenshots are taken from the app showing this deck: `npm run dev` and the relay, `node samples/shots.mjs`, `make -C samples`. No picture shows a talk code.
 - With the curve gone, the only TikZ animation is the diagram that assembles over five builds.
 
@@ -1071,14 +1071,14 @@ Verification: build; 299 unit tests; 51 e2e tests (the packed copy's test now ch
 
 Not changed: the opening page still says "A talk published ahead of time opens with its code here too."
 
-### W10.6. The sample deck is a tour of Onslide itself (2026-11-28)
+### W10.6. The sample deck is a tour of Seminar itself (2026-11-28)
 
 Ben's outline for `samples/tour.tex`, folded in with what was there. Subtitle: "A full-featured, browser-based PDF presenter".
 
-- 18 frames, 33 pages, 690 KB. Sections: What Onslide is (the core idea; how to use it), The two views, Example use cases (an iPad and the room's computer; two displays on the room's computer; a phone driving the projector; the packed copy), How it works, Beamer-native, Creating notes, During the talk, Backup slides.
+- 18 frames, 33 pages, 690 KB. Sections: What Seminar is (the core idea; how to use it), The two views, Example use cases (an iPad and the room's computer; two displays on the room's computer; a phone driving the projector; the packed copy), How it works, Beamer-native, Creating notes, During the talk, Backup slides.
 - **How it works** replaces "What content is where": a TikZ picture that assembles (your device, the relay as a minimal chat room, a joining device) and three lines: nothing stored on a server, the relay only passes messages along, everything end-to-end encrypted with a key made from the talk code.
 - Each use case has a small device diagram and three or four steps; the fuller wording is in the speaker notes.
-- The site's address is one macro, `\site`, near the top of the file (now `benlockwood.com/onslide`), to change when Onslide has a domain of its own.
+- The site's address is one macro, `\site`, near the top of the file (now `benlockwood.com/seminar`), to change when Seminar has a domain of its own.
 - Kept, at Ben's word: the keyboard shortcuts, the packed copy (as the "no network" use case) and "Now open your own deck".
 - The opening page's line under the sample now says what the deck is about. `shots.mjs` and the sample's e2e test follow the new frame numbers; the screenshots are retaken.
 - Building the PDF needs `cm-super` besides the usual TeX Live packages, or the arrow glyphs come out as a bitmap font.
@@ -1086,15 +1086,15 @@ Ben's outline for `samples/tour.tex`, folded in with what was there. Subtitle: "
 Verification: build; 299 unit tests; 51 e2e tests.
 
 **Ben checklist**
-1. benlockwood.com/onslide → **A tour of Onslide** → Presenter view: read through once, notes included, and say where the wording is off.
+1. benlockwood.com/seminar → **A tour of Seminar** → Presenter view: read through once, notes included, and say where the wording is off.
 2. The phone-to-projector frame is written from the design, not from a test: with an iPhone on a USB-C or HDMI adapter, check that the Audience view opened from the Home Screen fills the projector, turned sideways.
 3. A clicker plugged into the iPad (frame 6 says it works on either device): check that it advances the talk.
 
 ### W10.7. A whiteboard, a lighter packed copy, the tour's source (2026-11-28)
 
 1. **Opening page:** "New here? Take a tour with a sample deck", and the deck's `tour.tex` as a download link in the text under the button.
-2. **The tour deck:** the use cases are "Case 1" to "Case 4"; four sections (The idea, Operating Onslide, Designing slides, Useful features) with a Roadmap frame after the core idea; a new frame on the tools (laser, draw, whiteboard, black, clock, overview). 20 frames, 40 pages.
-3. **The Menu button on the slides is the Onslide mark.**
+2. **The tour deck:** the use cases are "Case 1" to "Case 4"; four sections (The idea, Operating Seminar, Designing slides, Useful features) with a Roadmap frame after the core idea; a new frame on the tools (laser, draw, whiteboard, black, clock, overview). 20 frames, 40 pages.
+3. **The Menu button on the slides is the Seminar mark.**
 4. **The packed copy is 0.8 MB, from 2.3 MB.** Not by removing drawing, which is a few kB: the app and the PDF reader's worker are gzipped inside the page and unpacked as it opens. The clock is removed from a packed copy.
 5. **White is a whiteboard:** Draw comes on with it and goes off with it, on every device in the talk.
 
@@ -1106,7 +1106,7 @@ Known issues: a packed copy now needs a browser with `DecompressionStream` (Chro
 1. Download a packed copy of a real deck, put it on a thumb drive, and open it on a classroom PC with the network unplugged: it should open as before, a little later than instantly (it unpacks first), and show no clock in the bar.
 2. On the iPad's presenter view, press **White**: Draw should be lit, and a finger or Pencil should write on the board, which shows on the projector. **White** again: back to the slide, Draw off.
 3. On a phone showing the slides, bring up the bar with two taps, tap **White**, draw, then tap **White** again: the bar should stay up while the board is shown, so there is a way back.
-4. With a mouse on the slides, move it: the Onslide mark at the bottom left should be easy to find on both light and dark slides.
+4. With a mouse on the slides, move it: the Seminar mark at the bottom left should be easy to find on both light and dark slides.
 
 ### W10.8. The tour's roadmap; "Slides loaded locally"; a grey Menu button (2026-11-28)
 
@@ -1121,7 +1121,7 @@ Verification: build; 303 unit tests; 51 e2e tests (the sample's test checks the 
 1. On a classroom PC, join a talk, see "Slides loaded locally" under the preview, start the Audience view, then pull the network cable: the keyboard and a clicker should still step through every slide.
 2. Move the mouse on a light slide and on a dark one: the grey Menu button should be findable on both.
 
-### W10.9. The tour says how to add Onslide to the Home Screen (2026-11-28)
+### W10.9. The tour says how to add Seminar to the Home Screen (2026-11-28)
 
 A new frame under Useful features, "iPhone or iPad: add to the Home Screen": open the site in Safari, Share, Add to Home Screen, Add, then open it from its icon, where it fills the screen without Safari's bars. 22 frames, 47 pages.
 
@@ -1130,12 +1130,12 @@ Verification: build; 303 unit tests; 51 e2e tests.
 **Ben checklist**
 1. Follow the frame's four steps on your iPhone and iPad and say where Safari's wording differs (the note says Share may be behind the "..." button on an iPhone).
 
-### W11. Onslide (2026-11-29)
+### W11. Seminar (2026-11-29)
 
-The app is renamed from Lectern to Onslide and the site moves to `benlockwood.com/onslide`. See `decisions.md` (2026-11-29) for what was renamed and the few internal names kept on purpose.
+The app is renamed from Lectern to Seminar and the site moves to `benlockwood.com/seminar`. See `decisions.md` (2026-11-29) for what was renamed and the few internal names kept on purpose.
 
-- Base path `/onslide/` (Vite, the web manifest, the service worker's scope, Playwright, the publish tool's site address).
-- Every page, card and message says Onslide; the sample deck is "A tour of Onslide" and its address macro is `benlockwood.com/onslide`; screenshots retaken.
+- Base path `/seminar/` (Vite, the web manifest, the service worker's scope, Playwright, the publish tool's site address).
+- Every page, card and message says Seminar; the sample deck is "A tour of Seminar" and its address macro is `benlockwood.com/seminar`; screenshots retaken.
 - Browser storage on a device (remembered talks, notes size) starts afresh under the new names.
 
 Verification: build; 303 unit tests; 51 e2e tests.
@@ -1145,10 +1145,10 @@ Known issues:
 - The relay still runs as `lectern-relay.bblockwood.workers.dev`. That address is visible only in a browser's network tools.
 
 **Ben checklist** (in this order)
-1. Merge the pull request. The deploy then builds the site for `/onslide/`; until step 2, `benlockwood.com/talks` loads a blank page.
-2. On github.com, open the repository → **Settings** → under **General**, change **Repository name** from `talks` to `onslide` → **Rename**. The site is then at `benlockwood.com/onslide` at once.
-3. In your clone: `git remote set-url origin git@github.com:bblockwood/onslide.git` (GitHub forwards the old address, so this is tidiness), and rename the folder if you like.
-4. Open `benlockwood.com/onslide`, open the tour, and check the presenter view connects ("Slides showing" or "This device only", not "Offline").
+1. Merge the pull request. The deploy then builds the site for `/seminar/`; until step 2, `benlockwood.com/talks` loads a blank page.
+2. On github.com, open the repository → **Settings** → under **General**, change **Repository name** from `talks` to `seminar` → **Rename**. The site is then at `benlockwood.com/seminar` at once.
+3. In your clone: `git remote set-url origin git@github.com:bblockwood/seminar.git` (GitHub forwards the old address, so this is tidiness), and rename the folder if you like.
+4. Open `benlockwood.com/seminar`, open the tour, and check the presenter view connects ("Slides showing" or "This device only", not "Offline").
 5. On the iPhone and iPad: delete the old Lectern icon from the Home Screen and add the new address again (the tour's frame 19 has the steps). Remembered talks must be entered once more.
-6. Publish any deck once (`npm run publish -- <file.pdf>`): it should print the `/onslide` address, and your codes should still be there (the tool moves `~/.config/lectern` to `~/.config/onslide`).
-7. Optional, to remove the old name from the relay's address: in `relay/wrangler.toml` set `name = "onslide-relay"`, run `npm --prefix relay run deploy`, put the new `wss://onslide-relay.<your-subdomain>.workers.dev` address in `.env.production`, push, and delete the old worker in the Cloudflare dashboard (Workers & Pages → `lectern-relay` → Settings → Delete). Talks in progress drop for a moment when the site redeploys.
+6. Publish any deck once (`npm run publish -- <file.pdf>`): it should print the `/seminar` address, and your codes should still be there (the tool moves `~/.config/lectern` to `~/.config/seminar`).
+7. Optional, to remove the old name from the relay's address: in `relay/wrangler.toml` set `name = "seminar-relay"`, run `npm --prefix relay run deploy`, put the new `wss://seminar-relay.<your-subdomain>.workers.dev` address in `.env.production`, push, and delete the old worker in the Cloudflare dashboard (Workers & Pages → `lectern-relay` → Settings → Delete). Talks in progress drop for a moment when the site redeploys.

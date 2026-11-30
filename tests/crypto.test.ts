@@ -37,7 +37,7 @@ describe("codes", () => {
     expect(codeProblem("x".repeat(65))).toMatch(/at most/);
   });
   it("makes a code from a file name", () => {
-    expect(codeFromFileName("/Users/ben/onslide/Bunching.pdf")).toBe("bunching");
+    expect(codeFromFileName("/Users/ben/seminar/Bunching.pdf")).toBe("bunching");
     expect(codeFromFileName("Optimal Soda Tax (v2).PDF")).toBe("optimal-soda-tax-v2");
     expect(codeFromFileName("C:\\decks\\caf\u00e9_talk.pdf")).toBe("cafe-talk");
   });
@@ -103,7 +103,7 @@ describe("deck file format", () => {
 
     const badMagic = bin.slice();
     badMagic[0] = 0x58;
-    await expect(decryptDeck(right.deckKey, badMagic)).rejects.toThrow("not an Onslide deck");
+    await expect(decryptDeck(right.deckKey, badMagic)).rejects.toThrow("not a Seminar deck");
 
     const badVersion = bin.slice();
     badVersion[4] = 2;

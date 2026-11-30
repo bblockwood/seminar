@@ -17,8 +17,8 @@ interface RoomHook {
   pointerVisible(): boolean;
 }
 const room = <T>(page: Page, pick: (h: RoomHook) => T): Promise<T> =>
-  page.evaluate((src) => (0, eval)(`(${src})`)((window as unknown as { __onslide: RoomHook }).__onslide) as T, pick.toString());
-const roomPage = (page: Page) => page.evaluate(() => (window as unknown as { __onslide?: RoomHook }).__onslide?.shownPage());
+  page.evaluate((src) => (0, eval)(`(${src})`)((window as unknown as { __seminar: RoomHook }).__seminar) as T, pick.toString());
+const roomPage = (page: Page) => page.evaluate(() => (window as unknown as { __seminar?: RoomHook }).__seminar?.shownPage());
 
 test.beforeAll(async () => {
   rmSync(SRC, { recursive: true, force: true });
@@ -72,7 +72,7 @@ async function startTwoScreens(context: BrowserContext, open: (page: Page) => Pr
   await expect(choices.nth(1)).toHaveText(/^Slides on other screenProjector, /);
   await expect(choices.nth(1)).toBeFocused(); // the projector is the likely choice
   await expect(main.locator("#screens-note")).toContainText("Displays can be swapped");
-  if (process.env["ONSLIDE_SHOTS"]) await main.screenshot({ path: `${process.env["ONSLIDE_SHOTS"]}/screen-pick.png` });
+  if (process.env["SEMINAR_SHOTS"]) await main.screenshot({ path: `${process.env["SEMINAR_SHOTS"]}/screen-pick.png` });
   // Esc puts the dialog away without starting anything.
   await main.keyboard.press("Escape");
   await expect(main.locator("#screen-pick")).toBeHidden();
@@ -101,7 +101,7 @@ test("two screens: the presenter view in a second window drives the audience win
     presenter.evaluate((src) => (0, eval)(`(${src})`)((window as unknown as { __console: unknown }).__console) as T, pick.toString());
 
   expect(await main.evaluate(() => (window as unknown as { __askedScreen?: string }).__askedScreen)).toBe("Projector");
-  expect(presenter.url()).toMatch(/\/onslide\/#ch=[0-9a-f]{32}$/);
+  expect(presenter.url()).toMatch(/\/seminar\/#ch=[0-9a-f]{32}$/);
   await expect.poll(() => roomPage(main)).toBe(0);
   // The audience window still shows nothing but slides.
   for (const extra of await main.locator("#audience > :not(canvas)").all()) await expect(extra).toBeHidden();
@@ -122,7 +122,7 @@ test("two screens: the presenter view in a second window drives the audience win
   await presenter.keyboard.press("PageDown");
   await expect(presenter.locator("#bar-where")).toHaveText("Frame 3 / 7 Build 1/3");
   await expect.poll(() => view((h) => h.shownPage())).toBe(2);
-  if (process.env["ONSLIDE_SHOTS"]) await presenter.screenshot({ path: `${process.env["ONSLIDE_SHOTS"]}/presenter.png` });
+  if (process.env["SEMINAR_SHOTS"]) await presenter.screenshot({ path: `${process.env["SEMINAR_SHOTS"]}/presenter.png` });
 
   // Clicking the current slide advances; so does clicking the next-slide preview.
   await presenter.locator("#current").click({ position: { x: 300, y: 80 } });
@@ -150,7 +150,7 @@ test("two screens: the presenter view in a second window drives the audience win
   await presenter.keyboard.press("d"); // Draw takes over from the laser
   await expect(presenter.locator("#t-laser")).not.toHaveClass(/on/);
   await expect(presenter.locator("#drawbar")).toBeVisible();
-  const inkShown = () => main.evaluate(() => (window as unknown as { __onslide: { inkShown(): number } }).__onslide.inkShown());
+  const inkShown = () => main.evaluate(() => (window as unknown as { __seminar: { inkShown(): number } }).__seminar.inkShown());
   const before = await roomPage(main);
   await presenter.mouse.move(box.x + box.width * 0.3, box.y + box.height * 0.35);
   await presenter.mouse.down();

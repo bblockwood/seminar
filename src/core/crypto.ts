@@ -86,7 +86,7 @@ export async function deriveKeys(code: string): Promise<TalkKeys> {
   };
 }
 
-/** The file is not an Onslide deck, or the key is wrong, or the file was altered. */
+/** The file is not a Seminar deck, or the key is wrong, or the file was altered. */
 export class DeckDecryptError extends Error {
   override name = "DeckDecryptError";
 }
@@ -117,7 +117,7 @@ export async function encryptDeck(key: CryptoKey, payload: Uint8Array, iv?: Uint
 export async function decryptDeck(key: CryptoKey, file: Uint8Array): Promise<Bytes> {
   if (file.length < HEADER_BYTES + GCM_TAG_BYTES) throw new DeckDecryptError("file too short");
   for (let i = 0; i < MAGIC.length; i++) {
-    if (file[i] !== MAGIC[i]) throw new DeckDecryptError("not an Onslide deck");
+    if (file[i] !== MAGIC[i]) throw new DeckDecryptError("not a Seminar deck");
   }
   if (file[MAGIC.length] !== VERSION) throw new DeckDecryptError("unsupported deck version");
   const iv = new Uint8Array(file.subarray(MAGIC.length + 1, HEADER_BYTES));

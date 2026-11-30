@@ -52,7 +52,7 @@ export const stageKeysInfo = (mac: boolean, clock = true): string => {
     "- **Laser:** `L`, then move the mouse. **Draw:** `D`. **Clear the ink:** `C`",
     "- **Black:** `B` or `.` **Whiteboard** (white, with Draw on): `W`",
     ...(clock ? ["- **Pause the clock:** `T`"] : []),
-    `- **Tools${clock ? ", clock" : ""} and Exit:** move the mouse and click the Onslide mark at the bottom left, or tap twice`,
+    `- **Tools${clock ? ", clock" : ""} and Exit:** move the mouse and click the Seminar mark at the bottom left, or tap twice`,
     "- **Back to the choice of views:** `Esc` twice. One `Esc` closes whatever is open",
   ].join("\n");
 };

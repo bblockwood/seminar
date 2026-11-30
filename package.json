@@ -7,7 +7,7 @@
     "node": ">=22.18"
   },
   "scripts": {
-    "assets": "node tools/copy-pdfjs-assets.mjs",
+    "assets": "node tools/copy-pdfjs-assets.mjs && node tools/make-notices.mjs",
     "predev": "npm run assets",
     "dev": "vite",
     "prebuild": "npm run assets",

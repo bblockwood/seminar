@@ -1191,3 +1191,18 @@ Known issues:
 2. In Safari and in Chrome on the laptop, with slides loaded: press Cmd+R. The page should stay and say "Reconnected. The slides were kept."
 3. Tick **Keep these slides if this page is reloaded**, then click the browser's reload button: the slides and the same code should come back. Then **Leave this talk** and reload: the opening page, with nothing restored.
 4. On the phone on cellular, join the laptop's talk before and after step 3's reload.
+
+### W12.1. A site footer, open-source notices, a privacy statement (2026-11-30)
+
+- **Footer:** "© 2026 Benjamin Lockwood · MIT License · Source · Open-source notices", and "Privacy: no accounts, cookies or tracking. Your slides go only to devices that join with your Seminar code, encrypted end to end. Details".
+- **Notices page** (`/seminar/notices.html`), generated at build time from the bundled dependencies: Seminar, fflate, pdfjs-dist (Apache 2.0) and the licences of its cMaps, fonts, colour profiles and wasm decoders, and the EFF word list. `/seminar/LICENSE.txt` is the repository's LICENSE.
+- **A packed copy** carries the same notices inside it; its footer's licence and notices links show them in a pane (0.9 MB with them, from 0.8).
+- **`TESTERS.md`** is new: a short introduction and a Privacy section.
+
+Verification: build; 303 unit tests; 54 e2e tests (new: the footer's links and the generated notices; the packed copy shows its notices offline).
+
+Known issues: the "Details" link shows GitHub's "not found" until this is merged, since `TESTERS.md` is new. The word list's licence (CC BY 3.0 US) is stated from memory of EFF's terms, not from a file in the repository.
+
+**Ben checklist**
+1. Read `TESTERS.md`, the Privacy section above all: it is a public statement in your name, written from the code. Correct anything that is off.
+2. On the site, click each footer link: MIT License, Source, Open-source notices, Details.

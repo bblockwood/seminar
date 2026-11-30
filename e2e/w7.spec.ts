@@ -102,3 +102,20 @@ test("on a phone the connection button is a few words on one line", async ({ bro
     await context.close();
   }
 });
+
+test("the footer: copyright, licence, source, generated notices, and a privacy line", async ({ page }) => {
+  await page.goto("./");
+  const footer = page.locator("#site-footer");
+  await expect(footer).toContainText("© 2026 Benjamin Lockwood");
+  await expect(footer).toContainText("Privacy: no accounts, cookies or tracking.");
+  await expect(footer.locator('a[href="https://github.com/bblockwood/seminar"]')).toHaveText("Source");
+  await expect(footer.locator('a[href="https://github.com/bblockwood/seminar/blob/main/TESTERS.md#privacy"]')).toHaveText("Details");
+  const href = (id: string): Promise<string> => page.locator(id).evaluate((a: HTMLAnchorElement) => a.href);
+
+  const licence = await page.request.get(await href("#foot-license"));
+  expect(await licence.text()).toContain("MIT License");
+  // The notices are generated from what is bundled: every runtime dependency, PDF.js's assets too.
+  const notices = await (await page.request.get(await href("#foot-notices"))).text();
+  for (const needle of ["pdfjs-dist", "Apache License", "Version 2.0", "fflate", "PDF.js cmaps", "PDF.js standard_fonts", "PDF.js wasm", "EFF Short Wordlist"])
+    expect(notices).toContain(needle);
+});

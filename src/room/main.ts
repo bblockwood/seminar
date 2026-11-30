@@ -959,6 +959,36 @@ window.addEventListener("pagehide", () => {
   else void talk?.close();
 });
 
+// The footer. On the site its links open the licence and the generated notices page; a packed
+// copy carries the same notices inside it (it redistributes PDF.js) and shows them itself.
+{
+  const noticesText = document.getElementById("notices-text")?.textContent ?? null;
+  const pane = $("notices");
+  const close = (): void => void (pane.hidden = true);
+  $("notices-close").addEventListener("click", close);
+  pane.addEventListener("click", (ev) => {
+    if (ev.target === pane) close();
+  });
+  window.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape" && !pane.hidden) close();
+  });
+  for (const [id, file] of [
+    ["foot-license", "LICENSE.txt"],
+    ["foot-notices", "notices.html"],
+  ] as const) {
+    const link = $<HTMLAnchorElement>(id);
+    if (FROM_DISK) {
+      link.removeAttribute("target");
+      link.addEventListener("click", (ev) => {
+        ev.preventDefault();
+        if (noticesText === null) return;
+        $("notices-body").textContent = noticesText;
+        pane.hidden = false;
+      });
+    } else link.href = `${import.meta.env.BASE_URL}${file}`;
+  }
+}
+
 // The sample deck, for someone who has no PDF at hand (Ben, 2026-11-27). Built from samples/tour.tex.
 // A page opened from disk has no site to fetch it from.
 $("samples").hidden = FROM_DISK;

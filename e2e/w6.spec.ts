@@ -43,6 +43,14 @@ test("a packed copy opened from disk shows its slides and runs the talk, with no
   await expect(page.locator("#pack-row")).toBeHidden();
   await expect(page.locator("#code-line")).toBeHidden();
 
+  // A packed copy redistributes PDF.js, so it carries the licences and shows them itself.
+  await page.locator("#foot-notices").click();
+  await expect(page.locator("#notices-body")).toContainText("Apache License");
+  await expect(page.locator("#notices-body")).toContainText("pdfjs-dist");
+  await expect(page.locator("#notices-body")).toContainText("Copyright (c) 2026 Benjamin Lockwood");
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#notices")).toBeHidden();
+
   // The slides, from the slides: keys, the overview with rendered thumbnails, the bar.
   await page.locator("#start").click();
   await expect(page.locator("#audience .aud-menu")).toBeAttached(); // the slides are up and taking keys

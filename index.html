@@ -149,6 +149,18 @@
       </section>
 
       <p id="status" class="status" role="status" aria-live="polite"></p>
+      <footer id="site-footer" class="site-footer">
+        <p>
+          © 2026 Benjamin Lockwood ·
+          <a id="foot-license" href="LICENSE.txt" target="_blank" rel="noopener">MIT License</a> ·
+          <a href="https://github.com/bblockwood/seminar" target="_blank" rel="noopener">Source</a> ·
+          <a id="foot-notices" href="notices.html" target="_blank" rel="noopener">Open-source notices</a>
+        </p>
+        <p>
+          Privacy: no accounts, cookies or tracking. Your slides go only to devices that join with your Seminar code, encrypted end to end.
+          <a href="https://github.com/bblockwood/seminar/blob/main/TESTERS.md#privacy" target="_blank" rel="noopener">Details</a>
+        </p>
+      </footer>
     </main>
 
     <div id="audience" class="audience" hidden></div>
@@ -385,6 +397,16 @@
         <p class="modal-actions">
           <button id="screen-cancel">Cancel</button>
         </p>
+      </div>
+    </div>
+    <!-- A packed copy has no site beside it: the licences it must carry are shown from inside it. -->
+    <div id="notices" class="modal" role="dialog" aria-modal="true" aria-labelledby="notices-title" hidden>
+      <div class="modal-panel wide">
+        <header class="sheet-head">
+          <strong id="notices-title">Open-source notices</strong>
+          <button id="notices-close" class="x" aria-label="Close" title="Close (Esc)">×</button>
+        </header>
+        <pre id="notices-body" class="notices-body"></pre>
       </div>
     </div>
     <script type="module" src="/src/room/main.ts"></script>

@@ -575,3 +575,25 @@ kbd {
   padding: 0.2rem 0.6rem;
   font-size: 0.85rem;
 }
+
+/* The site footer, on the opening page and the page where a view is chosen. */
+.site-footer {
+  margin-top: 2.5rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.site-footer p {
+  margin: 0.25rem 0;
+}
+.notices-body {
+  max-height: 70vh;
+  overflow: auto;
+  margin: 0.6rem 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 0.75rem/1.45 ui-monospace, Menlo, Consolas, monospace;
+  user-select: text;
+  -webkit-user-select: text;
+}

@@ -8,6 +8,7 @@ import { readFile, writeFile, readdir, mkdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 import path from "node:path";
+import { noticesText } from "./make-notices.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const from = path.join(root, ".standalone");
@@ -71,7 +72,7 @@ const dataUrl = (blob) => new Promise((resolve, reject) => {
 `;
 replaceOnce(
   /<\/body>/,
-  `${MARKER}\n<script id="seminar-worker" type="application/gzip-base64">${packed(worker)}</script>\n<script id="seminar-app" type="application/gzip-base64">${packed(Buffer.from(js, "utf8"))}</script>\n<script>${boot}</script>\n</body>`,
+  `${MARKER}\n<script id="notices-text" type="text/plain">${(await noticesText()).replaceAll("</script", "<\\/script")}</script>\n<script id="seminar-worker" type="application/gzip-base64">${packed(worker)}</script>\n<script id="seminar-app" type="application/gzip-base64">${packed(Buffer.from(js, "utf8"))}</script>\n<script>${boot}</script>\n</body>`,
   "the end of the body",
 );
 if (/(src|href)="\.\/assets\//.test(html)) throw new Error("standalone page still points at separate files");

@@ -1,6 +1,8 @@
 node_modules/
 dist/
 public/pdfjs/
+public/notices.html
+public/LICENSE.txt
 test-results/
 playwright-report/
 .wrangler/

@@ -390,8 +390,8 @@ test("a laptop joined by code gets the full presenter view and drives the room P
   await laptop.keyboard.press("Tab");
   await expect(laptop.locator("#grid .thumb")).toHaveCount(7);
   await expect(laptop.locator("#next-slide")).toBeHidden();
-  // The frame the talk is in lists its builds, the one on screen lit, and its thumbnail follows
-  // it; every other frame shows fully built, with a count.
+  // Every frame with builds lists them as numbers. In the frame the talk is in, the one on
+  // screen is lit and the thumbnail follows it; every other frame shows fully built, none lit.
   const here = laptop.locator("#grid .thumb.current");
   await expect(here.locator(".label")).toHaveText("3");
   await expect(here.locator(".buildlist button")).toHaveCount(3);
@@ -402,8 +402,24 @@ test("a laptop joined by code gets the full presenter view and drives the room P
   await expect(here.locator(".buildlist button.lit")).toHaveText("1");
   await expect(here).toHaveAttribute("data-page", "2");
   await expect(here).toHaveAttribute("data-drawn", "2");
-  await expect(laptop.locator("#grid .thumb").nth(3).locator(".builds")).toHaveText("2 builds");
-  await expect(laptop.locator("#grid .thumb").nth(3)).toHaveAttribute("data-page", "6");
+  const other = laptop.locator("#grid .thumb").nth(3);
+  await expect(other.locator(".buildlist button")).toHaveText(["1", "2"]);
+  await expect(other.locator(".buildlist button.lit")).toHaveCount(0);
+  await expect(other).toHaveAttribute("data-page", "6");
+  await expect(other.locator(".buildlist button.shown")).toHaveText("2"); // the build its thumbnail shows, in white
+  // A number on a frame the talk is not in goes straight to that build.
+  await other.locator(".buildlist button").nth(1).click();
+  await expect.poll(() => roomPage(room)).toBe(6);
+  await expect(other).toHaveClass(/current/);
+  await expect(other.locator(".buildlist button.lit")).toHaveText("2");
+  // The frame just left lists its builds still, none lit, and shows fully built again.
+  const left = laptop.locator("#grid .thumb").nth(2);
+  await expect(left.locator(".buildlist button")).toHaveCount(3);
+  await expect(left.locator(".buildlist button.lit")).toHaveCount(0);
+  await expect(left).toHaveAttribute("data-page", "4");
+  await expect(left.locator(".buildlist button.shown")).toHaveText("3");
+  await left.locator(".buildlist button").first().click();
+  await expect.poll(() => roomPage(room)).toBe(2);
   // Builds: every page is its own thumbnail.
   await laptop.locator("#ov-builds").click();
   await expect(laptop.locator("#grid .thumb")).toHaveCount(10);

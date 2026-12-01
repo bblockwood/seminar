@@ -645,6 +645,10 @@ button.wide {
   font-variant-numeric: tabular-nums;
   color: var(--muted);
 }
+.buildlist button.shown {
+  color: var(--text);
+  font-weight: 600;
+}
 .buildlist button.lit {
   background: var(--accent);
   color: white;

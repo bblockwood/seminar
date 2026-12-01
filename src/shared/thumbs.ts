@@ -1,6 +1,7 @@
 // The overview's grid of thumbnails (Native §6.3). Two ways to show a deck with builds:
-// - Frames: one thumbnail per frame, fully built (Native §4.1). The frame the talk is in instead
-//   shows the build on screen, and lists its builds, the current one lit; each number jumps.
+// - Frames: one thumbnail per frame, fully built (Native §4.1), with its builds listed under it as
+//   numbers that each jump to that build (Ben, 2026-12-01: on every frame, not only the current
+//   one). The frame the talk is in instead shows the build on screen, and that number is lit.
 // - Builds: every page as its own thumbnail.
 // Rendering is lazy and one at a time.
 import { AnnotationMode } from "pdfjs-dist";
@@ -17,7 +18,7 @@ export interface ThumbOptions {
   hasNotes?(frame: Frame): boolean;
 }
 
-/** Past this many, the current frame's builds are shown as "3/12" rather than one number each. */
+/** Past this many, a frame's builds are shown as "12 builds" (or "3/12" on the current frame) rather than one number each. */
 const MAX_LISTED_BUILDS = 8;
 
 export class ThumbGrid {
@@ -89,7 +90,7 @@ export class ThumbGrid {
     if (page !== null) this.mark(page, null, true);
   }
 
-  /** The line under a thumbnail: frame number, builds, a mark for notes. `build` is set for the current frame. */
+  /** The line under a thumbnail: frame number, builds, a mark for notes. `build` is the build on screen, for the current frame only. */
   private caption(cell: HTMLElement, frame: Frame, build: number | null): void {
     const cap = cell.querySelector(".cap");
     if (!cap) return;
@@ -101,10 +102,8 @@ export class ThumbGrid {
     if (count > 1) {
       if (this.mode === "builds") {
         parts.push(this.text("builds", `${Number(cell.dataset["page"]) - frame.firstPage + 1}/${count}`));
-      } else if (build === null) {
-        parts.push(this.text("builds", `${count} builds`));
       } else if (count > MAX_LISTED_BUILDS) {
-        parts.push(this.text("builds", `build ${build + 1}/${count}`));
+        parts.push(this.text("builds", build === null ? `${count} builds` : `build ${build + 1}/${count}`));
       } else {
         const list = document.createElement("span");
         list.className = "buildlist";
@@ -113,6 +112,8 @@ export class ThumbGrid {
           pick.type = "button";
           pick.textContent = String(b + 1);
           pick.classList.toggle("lit", b === build);
+          // On a frame the talk is not in: the build its thumbnail shows, in white (Ben, 2026-12-01).
+          pick.classList.toggle("shown", build === null && frame.firstPage + b === Number(cell.dataset["page"]));
           pick.setAttribute("aria-label", `Build ${b + 1}${b === build ? ", on screen" : ""}`);
           pick.addEventListener("click", (ev) => {
             ev.stopPropagation();
@@ -160,11 +161,10 @@ export class ThumbGrid {
         const frame = frames.frames[mine];
         if (frame) {
           const show = isCurrent ? currentPage : frame.lastPage;
+          const redraw = cell.dataset["page"] !== String(show);
+          cell.dataset["page"] = String(show); // before the caption, which marks the build shown
           this.caption(cell, frame, isCurrent ? currentPage - frame.firstPage : null);
-          if (cell.dataset["page"] !== String(show)) {
-            cell.dataset["page"] = String(show);
-            if (cell.dataset["seen"]) this.draw(cell);
-          }
+          if (redraw && cell.dataset["seen"]) this.draw(cell);
         }
       }
       if (isCurrent && (scroll || moved)) cell.scrollIntoView({ block: scroll ? "center" : "nearest" });

@@ -112,6 +112,8 @@ export class ThumbGrid {
           pick.type = "button";
           pick.textContent = String(b + 1);
           pick.classList.toggle("lit", b === build);
+          // On a frame the talk is not in: the build its thumbnail shows, in white (Ben, 2026-12-01).
+          pick.classList.toggle("shown", build === null && frame.firstPage + b === Number(cell.dataset["page"]));
           pick.setAttribute("aria-label", `Build ${b + 1}${b === build ? ", on screen" : ""}`);
           pick.addEventListener("click", (ev) => {
             ev.stopPropagation();
@@ -159,11 +161,10 @@ export class ThumbGrid {
         const frame = frames.frames[mine];
         if (frame) {
           const show = isCurrent ? currentPage : frame.lastPage;
+          const redraw = cell.dataset["page"] !== String(show);
+          cell.dataset["page"] = String(show); // before the caption, which marks the build shown
           this.caption(cell, frame, isCurrent ? currentPage - frame.firstPage : null);
-          if (cell.dataset["page"] !== String(show)) {
-            cell.dataset["page"] = String(show);
-            if (cell.dataset["seen"]) this.draw(cell);
-          }
+          if (redraw && cell.dataset["seen"]) this.draw(cell);
         }
       }
       if (isCurrent && (scroll || moved)) cell.scrollIntoView({ block: scroll ? "center" : "nearest" });

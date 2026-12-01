@@ -406,6 +406,7 @@ test("a laptop joined by code gets the full presenter view and drives the room P
   await expect(other.locator(".buildlist button")).toHaveText(["1", "2"]);
   await expect(other.locator(".buildlist button.lit")).toHaveCount(0);
   await expect(other).toHaveAttribute("data-page", "6");
+  await expect(other.locator(".buildlist button.shown")).toHaveText("2"); // the build its thumbnail shows, in white
   // A number on a frame the talk is not in goes straight to that build.
   await other.locator(".buildlist button").nth(1).click();
   await expect.poll(() => roomPage(room)).toBe(6);
@@ -416,6 +417,7 @@ test("a laptop joined by code gets the full presenter view and drives the room P
   await expect(left.locator(".buildlist button")).toHaveCount(3);
   await expect(left.locator(".buildlist button.lit")).toHaveCount(0);
   await expect(left).toHaveAttribute("data-page", "4");
+  await expect(left.locator(".buildlist button.shown")).toHaveText("3");
   await left.locator(".buildlist button").first().click();
   await expect.poll(() => roomPage(room)).toBe(2);
   // Builds: every page is its own thumbnail.

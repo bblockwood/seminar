@@ -1243,3 +1243,12 @@ Known issues: nothing of the counting has run against Cloudflare. The write side
 1. Redeploy the relay: `npm --prefix relay run deploy`. It should list a binding named `USAGE` (Analytics Engine, `seminar_usage`).
 2. Add **Account Analytics: Read** to the API token (SETUP.md §2.9).
 3. Open the tour on the site, join it from the phone, then run `npm run usage -- 1` a few minutes later. Expect today's row with 1 talk, joined by 2+. If Cloudflare prints an error instead, send the text.
+
+### W14.1. Build numbers on every frame in the overview (2026-12-01)
+
+In the overview's Frames view, a frame with builds showed "2 builds" unless the talk was in it. Now every such frame shows its builds as numbers ("1 2"), each a button that goes to that build, in the presenter view's overview and the slides' own (`src/shared/thumbs.ts`). Only the current frame's number is lit.
+
+Verification: build; 310 unit tests; 55 e2e tests (the overview test now clicks build 2 of a frame the talk is not in).
+
+**Ben checklist**
+1. On the phone's presenter view, open the overview on a deck with builds and tap a build number on a frame you are not in: the talk should go to that build, and the number should not be too small to hit.

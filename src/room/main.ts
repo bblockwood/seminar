@@ -1004,6 +1004,11 @@ $("sample-tour").addEventListener("click", () =>
 );
 
 if (import.meta.env.DEV) {
+  // Development and e2e only: lets a test ask whether a code's talk has anybody in it.
+  (window as unknown as { __seminarCodeInUse?: unknown }).__seminarCodeInUse = async (code: string): Promise<boolean> => {
+    const { codeInUse } = await import("../shared/deck-share");
+    return codeInUse(await deriveKeys(code));
+  };
   // Development and e2e only: the bundled test decks. Not part of the production build.
   void import("./dev-fixtures").then(({ FIXTURES }) => {
     const box = $("fixtures");

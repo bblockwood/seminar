@@ -1206,3 +1206,20 @@ Known issues: the "Details" link shows GitHub's "not found" until this is merged
 **Ben checklist**
 1. Read `TESTERS.md`, the Privacy section above all: it is a public statement in your name, written from the code. Correct anything that is off.
 2. On the site, click each footer link: MIT License, Source, Open-source notices, Details.
+
+### W13. Two-word Seminar codes, checked for being free (2026-12-01)
+
+**Plan.** More people use the site, and a one-word code (1,295 words) passes a 1% chance of two open talks sharing a code at about 5 talks at once. (1) A talk opened from a file gets two random words (about 1.68 million codes). (2) Before a code is settled on, the app asks the relay room whether anybody is in it, and picks again if so.
+
+**Done.**
+- `makeJoinCode` (`src/shared/deck-share.ts`) makes two words and asks `codeInUse` before settling; the pure parts (`pickFreeCode`, `unbiasedInt`) are in `src/core/code.ts`.
+- Every device in a talk answers the presence ping (`src/shared/talk.ts`), so a laptop waiting on the page where a view is chosen counts as using its code.
+- The sample deck, README and TESTERS.md say "two-word".
+
+Verification: build; 306 unit tests; 55 e2e tests (new: a new talk's code is two words; a code in use is reported as in use and a free one as free, and the check leaves the talk joinable).
+
+Known issues: opening a PDF takes about a second longer (the check listens for 1.2 s). A sleeping device, or a tab that has not been reloaded since this change, is not noticed by the check. A code already typed into a talk keeps working whatever its length.
+
+**Ben checklist**
+1. Open a PDF on the laptop: the Seminar code should be two words with a hyphen. On the room computer, type it once with the hyphen and once with a space; both should join.
+2. On the phone on cellular, join with the same code.

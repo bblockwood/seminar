@@ -7,6 +7,11 @@ import type { FrameIndex } from "./frames";
 import type { InkLayer } from "./ink";
 
 export const APP_VERSION = "web-w7";
+/**
+ * A ping with this `t` asks "is anybody in this talk?" (a device about to make a code checks that
+ * it is free). Every device in the talk answers with a pong, also one still choosing its view.
+ */
+export const PRESENCE_T = -1;
 const IV_BYTES = 12;
 const MAX_FRAME_BYTES = 64 * 1024; // the relay drops anything larger
 

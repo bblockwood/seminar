@@ -4,9 +4,10 @@
 // forwards each piece and forgets it.
 import { deriveKeys } from "../core/crypto";
 import type { TalkKeys } from "../core/crypto";
-import { DECK_CHUNK_BYTES, MAX_MISSING, randomSid } from "../core/protocol";
+import { DECK_CHUNK_BYTES, MAX_MISSING, PRESENCE_T, randomSid } from "../core/protocol";
 import type { Envelope, Message } from "../core/protocol";
 import { NetworkError, NoTalkError } from "./fetch-deck";
+import { JOIN_CODE_WORDS, pickFreeCode, randomCode, unbiasedInt } from "../core/code";
 import { RELAY_URL, RelayClient } from "./relay-client";
 
 /** Pieces a second: well under the relay's limit of 120 messages a second per device. */
@@ -183,14 +184,54 @@ export function receiveDeck(keys: TalkKeys, onProgress: (fraction: number) => vo
   });
 }
 
+/** How long to wait for the relay before giving up on the check (offline: the code is used unchecked). */
+const PROBE_CONNECT_MS = 2500;
+/** How long to listen for an answer. Every device in a talk answers this ping at once. */
+const PROBE_LISTEN_MS = 1200;
+
 /**
- * A code for a talk that starts on this device: one word, as Ben prefers for typing on a lectern
- * PC. It lives only as long as the talk.
+ * Is anybody in the talk these keys belong to? Asks in its relay room and listens for any
+ * answer. False when the relay can't be reached: an unchecked code is better than no talk.
+ */
+export function codeInUse(keys: TalkKeys): Promise<boolean> {
+  if (!RELAY_URL) return Promise.resolve(false);
+  return new Promise((resolve) => {
+    const sid = randomSid();
+    let timer: number | undefined;
+    const finish = (used: boolean): void => {
+      window.clearTimeout(timer);
+      void relay.close();
+      resolve(used);
+    };
+    const relay = new RelayClient({
+      roomId: keys.roomId,
+      channelKey: keys.channelKey,
+      sid,
+      onMessage: (envelope) => {
+        if (envelope.sid !== sid) finish(true);
+      },
+      onStatus: (status) => {
+        if (status !== "connected") return;
+        relay.send({ type: "ping", body: { t: PRESENCE_T } });
+        window.clearTimeout(timer);
+        timer = window.setTimeout(() => finish(false), PROBE_LISTEN_MS);
+      },
+    });
+    timer = window.setTimeout(() => finish(false), PROBE_CONNECT_MS);
+  });
+}
+
+/**
+ * A code for a talk that starts on this device: two random words (about 1.7 million codes),
+ * checked for nobody being in a talk under it already. It lives only as long as the talk.
  */
 export async function makeJoinCode(): Promise<{ code: string; keys: TalkKeys }> {
   const { default: list } = await import("../../tools/lib/eff-short-wordlist.txt?raw");
   const words = list.split("\n").filter((w) => /^[a-z]{3,}$/.test(w));
-  const pick = crypto.getRandomValues(new Uint32Array(1))[0] ?? 0;
-  const code = words[pick % words.length] ?? "lectern";
-  return { code, keys: await deriveKeys(code) };
+  const random = (): number => crypto.getRandomValues(new Uint32Array(1))[0] ?? 0;
+  const make = async (): Promise<{ code: string; keys: TalkKeys }> => {
+    const code = randomCode(words, JOIN_CODE_WORDS, (n) => unbiasedInt(n, random));
+    return { code, keys: await deriveKeys(code) };
+  };
+  return pickFreeCode(make, (candidate) => codeInUse(candidate.keys));
 }

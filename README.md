@@ -30,7 +30,7 @@ npm run revoke -- talk.pdf       # take a deck down
 
 ## Showing the slides
 
-- **Open a PDF from this device**, or drop one on the page. The talk is given a one-word code, shown under its first slide; a device that enters that code is sent the slides, encrypted, through the relay. A published talk opens by typing its code.
+- **Open a PDF from this device**, or drop one on the page. The talk is given a two-word code, shown under its first slide; a device that enters that code is sent the slides, encrypted, through the relay. A published talk opens by typing its code.
 - Then choose **Audience view**, **Presenter view**, or **Both views** (two screens). Where Both views can't be used, its button says why. In a browser that can't place windows itself (Safari, Firefox), each of the two windows opens with a note saying where it goes; the × or a click puts the note away. The Seminar code sits under the preview: in full where it was made, as dots with **Display code** where it was typed in or where the slides have been showing.
 - **Keys:** → Space Page Down next; ← Page Up previous; Shift+→/← next/previous frame; a number then Enter jumps to that frame; Delete goes back after a jump; B or `.` black; W white (to draw on); T pause the clock; C clear ink; Esc twice takes the slides off the screen and returns to the choice of views, one click from showing them again.
 - **Both views** (Chrome or Edge, displays set to extend): click it, allow window management the first time, and choose in the dialog which screen the audience sees. Slides go full screen there and the presenter view opens in a second window on the other screen, with **Swap displays** (Ctrl+D, or ⌘D on a Mac) at its bottom right, beside **Exit**.

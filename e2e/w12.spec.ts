@@ -56,7 +56,7 @@ test("with the box ticked, a reload brings the slides back under the same code; 
   expect(await laptop.evaluate(() => sessionStorage.length)).toBe(0);
 
   await laptop.locator("#keep").check();
-  await expect.poll(() => laptop.evaluate(() => sessionStorage.getItem("seminar.keep") !== null)).toBe(true);
+  await expect.poll(() => laptop.evaluate(() => (sessionStorage.getItem("seminar.keep") ?? "").includes("key"))).toBe(true);
   // What is stored is not the code, nor a PDF anyone could read.
   const stored = await laptop.evaluate(() => JSON.stringify(sessionStorage) + JSON.stringify(localStorage));
   expect(stored).not.toContain(code);
@@ -72,18 +72,20 @@ test("with the box ticked, a reload brings the slides back under the same code; 
   await joins(room, code);
   await room.context().close();
 
-  // Unticking deletes the copy: the next reload starts afresh.
+  // Unticking deletes the copy: the next reload starts afresh. Reloaded at once, in the middle
+  // of the deleting, the page still comes back with nothing, and finishes the deleting.
   await laptop.locator("#keep").uncheck();
-  await expect.poll(() => laptop.evaluate(() => sessionStorage.getItem("seminar.keep"))).toBeNull();
   await laptop.reload();
   await expect(laptop.locator("#choose")).toBeVisible();
   await expect(laptop.locator("#ready")).toBeHidden();
+  await expect.poll(() => laptop.evaluate(() => sessionStorage.getItem("seminar.keep"))).toBeNull();
+  await expect.poll(() => laptop.evaluate(async () => (await indexedDB.databases()).length)).toBe(0);
 
   // Ticked again (the box is remembered on this device), then Leave: nothing is left behind.
   await laptop.locator("#file").setInputFiles("fixtures/overlays.pdf");
   await expect(laptop.locator("#phone-status")).toContainText("Other devices join with this code", { timeout: 15_000 });
   await laptop.locator("#keep").check();
-  await expect.poll(() => laptop.evaluate(() => sessionStorage.getItem("seminar.keep") !== null)).toBe(true);
+  await expect.poll(() => laptop.evaluate(() => (sessionStorage.getItem("seminar.keep") ?? "").includes("key"))).toBe(true);
   await laptop.locator("#another").click();
   await expect(laptop.locator("#choose")).toBeVisible();
   expect(await laptop.evaluate(() => sessionStorage.getItem("seminar.keep"))).toBeNull();

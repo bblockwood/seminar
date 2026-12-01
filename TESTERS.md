@@ -34,7 +34,10 @@ they travel encrypted end to end.
 - These messages pass through a relay, a small service on Cloudflare that only forwards them. It
   cannot read them, because it never has the code or the key, and it stores none of them. Like
   any server it can see the IP addresses of the devices connected to it and the size and timing
-  of what they send, and it logs counts and errors.
+  of what they send, and it logs counts and errors. For each connection it also records one
+  anonymous data point, so that the number of talks and devices per day can be counted: a tag
+  that tells one talk from another (not its code), what the connection is for, and how many
+  devices are in the talk. No IP address is recorded with it.
 - The site's pages are static files served by GitHub Pages. GitHub, like any web host, sees the
   IP address and browser of whoever loads them. The pages make no requests to anyone else.
 

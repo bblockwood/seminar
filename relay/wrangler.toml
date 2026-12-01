@@ -15,6 +15,13 @@ ALLOWED_ORIGINS = "https://benlockwood.com"
 name = "ROOMS"
 class_name = "Room"
 
+# Usage counts (Ben, 2026-12-01): one anonymous data point per connection, in Cloudflare's
+# Workers Analytics Engine. No address, no code, nothing of what a device sends. `npm run usage`
+# in the repository root reads it. Not bound in local development, where nothing is counted.
+[[analytics_engine_datasets]]
+binding = "USAGE"
+dataset = "seminar_usage"
+
 # SQLite-backed class: required for Durable Objects on the Workers Free plan.
 [[migrations]]
 tag = "v1"

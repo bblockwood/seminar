@@ -54,3 +54,22 @@ export class RateLimiter {
     return this.overLimitStreak >= SUSTAINED_SECONDS ? "close" : "drop";
   }
 }
+
+// ---- usage counts (Ben, 2026-12-01)
+
+/** What a connection is for, as the app says in `?as=`: in a talk, fetching its slides, or checking a code is free. */
+export type ConnectionPurpose = "talk" | "fetch" | "check" | "other";
+
+export function connectionPurpose(search: string): ConnectionPurpose {
+  const as = new URLSearchParams(search).get("as");
+  return as === "talk" || as === "fetch" || as === "check" ? as : "other";
+}
+
+/**
+ * A tag that tells one talk's connections from another's in the counts, without being the room
+ * id (which is what a device needs to reach the room): the start of a hash of it.
+ */
+export async function talkTag(roomId: string): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`seminar-usage:${roomId}`));
+  return [...new Uint8Array(digest).subarray(0, 8)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}

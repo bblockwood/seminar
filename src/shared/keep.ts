@@ -93,19 +93,24 @@ async function dropIfEmpty(): Promise<void> {
 const toBase64 = (bytes: Uint8Array): string => btoa(String.fromCharCode(...bytes));
 const fromBase64 = (text: string): Uint8Array<ArrayBuffer> => Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
 
-function session(): { id: string; key: string } | null {
+/** `key` is null once the copy is being forgotten: the row may still be there, unreadable, to be deleted. */
+function session(): { id: string; key: string | null } | null {
   try {
     const parsed: unknown = JSON.parse(sessionStorage.getItem(SESSION_KEY) ?? "null");
     if (typeof parsed !== "object" || parsed === null) return null;
     const { id, key } = parsed as { id?: unknown; key?: unknown };
-    return typeof id === "string" && typeof key === "string" ? { id, key } : null;
+    return typeof id === "string" ? { id, key: typeof key === "string" ? key : null } : null;
   } catch {
     return null;
   }
 }
 
 /** Keeps this talk for a reload of this tab, replacing whatever the tab kept before. */
-export async function keepTalk(talk: KeptTalk): Promise<void> {
+export function keepTalk(talk: KeptTalk): Promise<void> {
+  return inTurn(() => keepNow(talk));
+}
+
+async function keepNow(talk: KeptTalk): Promise<void> {
   const id = session()?.id ?? crypto.randomUUID();
   const raw = crypto.getRandomValues(new Uint8Array(32));
   const key = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["encrypt"]);
@@ -126,7 +131,8 @@ export async function restoreTalk(): Promise<KeptTalk | null> {
   const held = session();
   if (!held) return null;
   try {
-    if (!(await exists())) throw new Error("nothing kept");
+    // A forgetting that the last page did not live to finish is finished here.
+    if (held.key === null || !(await exists())) throw new Error("nothing kept");
     const row = (await withStore("readonly", (store) => store.get(held.id) as IDBRequest<Row | undefined>)) ?? null;
     if (!row) throw new Error("nothing kept");
     const key = await crypto.subtle.importKey("raw", fromBase64(held.key), "AES-GCM", false, ["decrypt"]);
@@ -141,25 +147,55 @@ export async function restoreTalk(): Promise<KeptTalk | null> {
   }
 }
 
+/**
+ * Keeping and forgetting run one after another, never across each other, and `keepSettled`
+ * resolves when all of it is done: a page about to go waits for that, so a deletion is never
+ * cut off half way.
+ */
+let queue: Promise<void> = Promise.resolve();
+const inTurn = (work: () => Promise<void>): Promise<void> => {
+  const run = queue.then(work);
+  queue = run.catch(() => {});
+  return run;
+};
+export const keepSettled = (): Promise<void> => queue;
+
 /** Deletes what this tab kept, and its key. */
-export async function forgetTalk(): Promise<void> {
+export function forgetTalk(): Promise<void> {
+  return inTurn(forgetNow);
+}
+
+async function forgetNow(): Promise<void> {
   const held = session();
+  if (!held) return;
+  // The key goes first, and at once: from here the copy can't be read. The row's id stays until
+  // the row is gone, so that a page reloaded in the middle of this finishes the job.
+  try {
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify({ id: held.id }));
+  } catch {
+    // storage is off: there is nothing to finish either
+  }
+  try {
+    if (await exists()) {
+      await withStore("readwrite", (store) => store.delete(held.id));
+      await dropIfEmpty();
+    }
+  } catch {
+    // unreadable without its key in any case
+  }
   try {
     sessionStorage.removeItem(SESSION_KEY);
   } catch {
     // nothing to remove
   }
-  if (!held || !(await exists())) return;
-  try {
-    await withStore("readwrite", (store) => store.delete(held.id));
-    await dropIfEmpty();
-  } catch {
-    // unreadable without its key in any case
-  }
 }
 
 /** Deletes copies left by tabs that were closed without leaving their talk. */
-export async function sweepKept(): Promise<void> {
+export function sweepKept(): Promise<void> {
+  return inTurn(sweepNow);
+}
+
+async function sweepNow(): Promise<void> {
   if (!(await exists())) return;
   try {
     const db = await open();

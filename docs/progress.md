@@ -1223,3 +1223,23 @@ Known issues: opening a PDF takes about a second longer (the check listens for 1
 **Ben checklist**
 1. Open a PDF on the laptop: the Seminar code should be two words with a hyphen. On the room computer, type it once with the hyphen and once with a space; both should join.
 2. On the phone on cellular, join with the same code.
+
+### W14. Usage counts from the relay (2026-12-01)
+
+**Plan.** Ben wants to see how much the site is used, with what is already there. Every device connects to the relay, so the relay writes one anonymous data point per connection to Cloudflare's Workers Analytics Engine (a tag for the talk, what the connection is for, how many devices are then in the room), and a tool, `npm run usage`, reads it back as talks and devices per day. No address, no code, nothing on the page.
+
+**Done.**
+- **Relay** (`relay/src/index.ts`, `relay/wrangler.toml`): one data point per connection, to the `seminar_usage` dataset. The pure parts (`connectionPurpose`, `talkTag`) are in `relay/src/limits.ts`.
+- **App:** each relay connection says what it is for (`?as=talk|fetch|check`), so checking a code and fetching slides are not counted as talks.
+- **Tool:** `npm run usage [-- <days>]` prints, per day: talks, talks joined by two or more devices, the most devices in one talk, connections, and slides sent. `tools/lib/usage.ts` holds the query and the arithmetic.
+- **Docs:** SETUP.md §2.9 (redeploy; the token permission), TESTERS.md's Privacy section, CLAUDE.md's commands.
+- **Found on the way:** unticking "Keep these slides…" and reloading at once could leave an unreadable copy behind. Fixed (see `decisions.md`).
+
+Verification: build; 310 unit tests (new: the purpose and tag; the per-day arithmetic); 55 e2e tests (the keep test now reloads in the middle of a deletion; run 20 times over).
+
+Known issues: nothing of the counting has run against Cloudflare. The write side is typed against the installed wrangler; the read side (`npm run usage`) is written from memory of the SQL API and may need a correction after its first run. Counts start at the redeploy; nothing earlier can be recovered. A device that reconnects counts as another connection, so "connections" overstates devices; "talks" does not suffer from that.
+
+**Ben checklist**
+1. Redeploy the relay: `npm --prefix relay run deploy`. It should list a binding named `USAGE` (Analytics Engine, `seminar_usage`).
+2. Add **Account Analytics: Read** to the API token (SETUP.md §2.9).
+3. Open the tour on the site, join it from the phone, then run `npm run usage -- 1` a few minutes later. Expect today's row with 1 talk, joined by 2+. If Cloudflare prints an error instead, send the text.

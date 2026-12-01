@@ -4,7 +4,7 @@
 // without the talk noticing.
 import type { TalkKeys } from "../core/crypto";
 import { Peer } from "../core/peer";
-import { randomSid } from "../core/protocol";
+import { PRESENCE_T, randomSid } from "../core/protocol";
 import type { Envelope, RoomInfo } from "../core/protocol";
 import type { Deck } from "./deck";
 import { DeckSender } from "./deck-share";
@@ -118,6 +118,9 @@ export class Talk {
             onMessage: (envelope) => {
               this.heardAt = performance.now();
               if (envelope.type === "deck-request") this.shareDeck(envelope.sid, envelope.body);
+              // "Anybody here?": whoever runs the talk answers every ping; a device that does not
+              // (it may be alone, still choosing its view) answers this one itself.
+              else if (envelope.type === "ping" && envelope.body.t === PRESENCE_T && !this.peer.hosting) this.relay?.send({ type: "pong", body: { t: PRESENCE_T } });
               else if (envelope.type !== "deck-info" && envelope.type !== "deck-chunk") this.peer.receive(envelope);
             },
             onStatus: (status) => this.setRelayStatus(status),

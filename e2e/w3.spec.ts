@@ -1094,7 +1094,7 @@ test("a PDF opened on one device gets a code; a device that joins with it is sen
   await expect(phone.locator("#reveal-code")).toBeHidden(); // made here, so shown outright
   await expect(phone.locator("#preview canvas")).toHaveCount(1); // the first slide, so it is plain which deck this is
   const code = (await phone.locator("#join-code").textContent()) ?? "";
-  expect(code).toMatch(/^[a-z]{3,}$/);
+  expect(code).toMatch(/^[a-z]{3,}-[a-z]{3,}$/);
   await phone.locator("#presenter").click();
   await expect(phone.locator("#link")).toHaveAttribute("aria-label", `No slides screen yet · join with code ${code}`);
   await phone.locator("#next").click();

@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { codeFromFileName, codeProblem, normalizeCode, randomCode } from "../src/core/code";
+import { codeFromFileName, codeProblem, normalizeCode, pickFreeCode, randomCode, unbiasedInt } from "../src/core/code";
 import {
   DeckDecryptError,
   contentHash16,
@@ -126,4 +126,32 @@ it("fixture 12 (encrypted-sample.bin) opens with its code and holds the original
   const payload = unpackPayload(await decryptDeck(keys.deckKey, bin));
   expect(payload.meta).toMatchObject({ v: 1, title: "Basic 16:9", pageCount: 20, published: sample.published });
   expect(await sha(payload.pdf)).toBe(sample.pdfSha256);
+});
+
+describe("a code for a talk opened from a file", () => {
+  it("draws without bias: values past the last whole multiple are thrown away", () => {
+    const values = [0xffff_ffff, 7];
+    expect(unbiasedInt(5, () => values.shift() ?? 0)).toBe(2); // 0xffffffff is rejected for n = 5
+    expect(unbiasedInt(4, () => 0xffff_ffff)).toBe(3); // 2^32 divides by 4: nothing is rejected
+  });
+
+  it("takes the first code nobody is using", async () => {
+    const made = ["taken-one", "taken-two", "free-code"];
+    const asked: string[] = [];
+    const code = await pickFreeCode(
+      async () => made.shift() ?? "none",
+      async (c) => {
+        asked.push(c);
+        return c.startsWith("taken");
+      },
+    );
+    expect(code).toBe("free-code");
+    expect(asked).toEqual(["taken-one", "taken-two", "free-code"]);
+  });
+
+  it("gives up after a few tries and takes the last, so a talk always opens", async () => {
+    let n = 0;
+    const code = await pickFreeCode(async () => `code-${++n}`, async () => true, 3);
+    expect(code).toBe("code-3");
+  });
 });

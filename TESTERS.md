@@ -40,7 +40,7 @@ they travel encrypted end to end.
 
 **What to keep in mind**
 
-- **The code is the key.** A Seminar code is one ordinary word. Anyone who learns or guesses it
+- **The code is the key.** A Seminar code is two ordinary words. Anyone who learns or guesses it
   while your talk is open can join, receive the slides and control the talk. Treat slides shown
   this way as you would slides on a projector: fine for a seminar, not for something secret.
 - **A packed copy is not encrypted.** "Download a packed copy" makes one HTML file with your

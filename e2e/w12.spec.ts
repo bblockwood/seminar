@@ -9,7 +9,7 @@ async function openFile(page: Page): Promise<string> {
   await page.locator("#file").setInputFiles("fixtures/overlays.pdf");
   await expect(page.locator("#phone-status")).toContainText("Other devices join with this code", { timeout: 15_000 });
   const code = (await page.locator("#join-code").textContent()) ?? "";
-  expect(code).toMatch(/^[a-z]{3,}$/);
+  expect(code).toMatch(/^[a-z]{3,}-[a-z]{3,}$/);
   return code;
 }
 
@@ -89,4 +89,23 @@ test("with the box ticked, a reload brings the slides back under the same code; 
   expect(await laptop.evaluate(() => sessionStorage.getItem("seminar.keep"))).toBeNull();
   await expect.poll(() => laptop.evaluate(async () => (await indexedDB.databases()).length)).toBe(0);
   await context.close();
+});
+
+test("a new talk's code is two words, and a code somebody is using is noticed", async ({ browser }) => {
+  const laptop = await (await browser.newContext()).newPage();
+  const code = await openFile(laptop);
+  expect(code).toMatch(/^[a-z]{3,}-[a-z]{3,}$/);
+
+  // Another device, about to make a code of its own, asks whether that one is free.
+  const other = await (await browser.newContext()).newPage();
+  await other.goto("./");
+  const inUse = (c: string): Promise<boolean> =>
+    other.evaluate((x) => (window as unknown as { __seminarCodeInUse(code: string): Promise<boolean> }).__seminarCodeInUse(x), c);
+  expect(await inUse(code)).toBe(true);
+  expect(await inUse("nobody-has-this")).toBe(false);
+
+  // The check leaves the talk as it was: still one device, still joinable.
+  await joins(other, code);
+  await other.context().close();
+  await laptop.context().close();
 });

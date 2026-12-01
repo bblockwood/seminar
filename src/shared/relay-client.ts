@@ -13,6 +13,11 @@ export interface RelayOptions {
   readonly channelKey: CryptoKey;
   /** This device's sender id. */
   readonly sid: string;
+  /**
+   * What the connection is for, told to the relay for its usage counts and nothing else: in a
+   * talk, fetching a talk's slides, or checking that a code is free.
+   */
+  readonly purpose: "talk" | "fetch" | "check";
   onMessage(envelope: Envelope): void;
   onStatus(status: LinkStatus): void;
 }
@@ -138,7 +143,7 @@ export class RelayClient {
 
     let socket: WebSocket;
     try {
-      socket = new WebSocket(`${RELAY_URL}/room/${this.options.roomId}`);
+      socket = new WebSocket(`${RELAY_URL}/room/${this.options.roomId}?as=${this.options.purpose}`);
     } catch {
       this.scheduleRetry();
       return;

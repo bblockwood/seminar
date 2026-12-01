@@ -19,7 +19,8 @@
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.tools.json",
     "publish": "node tools/publish.ts",
     "codes": "node tools/codes.ts",
-    "revoke": "node tools/revoke.ts"
+    "revoke": "node tools/revoke.ts",
+    "usage": "node tools/usage.ts"
   },
   "dependencies": {
     "fflate": "^0.8.3",

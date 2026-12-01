@@ -32,6 +32,7 @@ docs/          native-spec.md, decisions.md, progress.md, spikes/
 - Build: `npm run build`.
 - Relay deploy: `npm --prefix relay run deploy`. This needs `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` in the environment; see SETUP.md.
 - Publish: `npm run publish -- <file.pdf> [--wait]`.
+- Usage counts: `npm run usage [-- <days>]` (needs the same two Cloudflare variables; the token needs Account Analytics: Read).
 
 ## Rules
 

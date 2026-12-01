@@ -26,7 +26,7 @@ import type { TalkSource } from "../shared/talk";
 import { LocalHub } from "./local-hub";
 import { deriveKeys } from "../core/crypto";
 import { showSetupTip } from "../shared/setup-tip";
-import { canKeep, forgetTalk, keepTalk, keepWanted, restoreTalk, setKeepWanted, sweepKept } from "../shared/keep";
+import { canKeep, forgetTalk, keepSettled, keepTalk, keepWanted, restoreTalk, setKeepWanted, sweepKept } from "../shared/keep";
 import { Presentation } from "./presentation";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string): T => {
@@ -371,7 +371,9 @@ function leave(): void {
 /** The start page afresh. A packed copy is its own start page. */
 function goHome(): void {
   // Whatever this tab kept for a reload is deleted before the page goes.
-  void forgetTalk().finally(() => {
+  void forgetTalk()
+    .then(keepSettled)
+    .finally(() => {
     if (PACKED || FROM_DISK) window.location.reload();
     else window.location.replace(import.meta.env.BASE_URL);
   });

@@ -1,14 +1,16 @@
 // Seminar relay (SPEC §8). Forwards opaque binary frames between the sockets in a room.
-// It never parses, stores or logs payloads.
+// It never parses, stores or logs payloads. It counts connections (see `count` below).
 import { DurableObject } from "cloudflare:workers";
 import {
   IDLE_CLOSE_MS,
   MAX_FRAME_BYTES,
   MAX_SOCKETS_PER_ROOM,
   RateLimiter,
+  connectionPurpose,
   isOriginAllowed,
   parseAllowedOrigins,
   roomIdFromPath,
+  talkTag,
 } from "./limits";
 
 const IDLE_CHECK_MS = 15 * 60 * 1000;
@@ -45,7 +47,7 @@ export class Room extends DurableObject<Env> {
   // In-memory only. Hibernation clears it, which is fine: a room hibernates only when it is quiet.
   private limiters = new Map<WebSocket, RateLimiter>();
 
-  override async fetch(_request: Request): Promise<Response> {
+  override async fetch(request: Request): Promise<Response> {
     if (this.ctx.getWebSockets().length >= MAX_SOCKETS_PER_ROOM) {
       return new Response("room full", { status: 429 });
     }
@@ -59,7 +61,25 @@ export class Room extends DurableObject<Env> {
     if ((await this.ctx.storage.getAlarm()) === null) {
       await this.ctx.storage.setAlarm(Date.now() + IDLE_CHECK_MS);
     }
+    await this.count(request);
     return new Response(null, { status: 101, webSocket: client });
+  }
+
+  /**
+   * One data point per connection, for `npm run usage`: a tag for the talk, what the connection
+   * is for, and how many devices are now in the room. No address, no code, nothing a device
+   * sends. Counting must never get in the way of a connection.
+   */
+  private async count(request: Request): Promise<void> {
+    try {
+      const url = new URL(request.url);
+      const roomId = roomIdFromPath(url.pathname);
+      if (!this.env.USAGE || roomId === null) return;
+      const tag = await talkTag(roomId);
+      this.env.USAGE.writeDataPoint({ indexes: [tag], blobs: [tag, connectionPurpose(url.search)], doubles: [this.ctx.getWebSockets().length] });
+    } catch {
+      // not counted
+    }
   }
 
   override async webSocketMessage(ws: WebSocket, message: string | ArrayBuffer): Promise<void> {

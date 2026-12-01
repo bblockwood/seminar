@@ -44,6 +44,11 @@ Do this once, about 30 minutes total. Fable handles everything else. Dashboard m
    - `npx wrangler tail` streams live logs while you test with your phone.
 8. **Optional auto-deploy.** To have GitHub redeploy the relay on changes, add `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` as repository secrets under **Settings → Secrets and variables → Actions**. Tell Fable you've done it.
 
+9. **Usage counts.** The relay writes one anonymous data point per connection to Cloudflare's Workers Analytics Engine (dataset `seminar_usage`), and `npm run usage` in the repository root prints talks and devices per day (`npm run usage -- 7` for the last week).
+   - Counting starts once the relay is redeployed with this in it: `npm --prefix relay run deploy`.
+   - Reading needs a token that may read analytics. The simplest way: **My Profile → API Tokens**, click the three dots beside your existing token, **Edit**, **Add more** under Permissions, and choose **Account → Account Analytics → Read**; then **Continue to summary → Update token**. The token's value does not change.
+   - If `npm run usage` prints an error from Cloudflare, send Fable the text: the query was written without access to Cloudflare's documentation or a live account.
+
 **Cost.** The free plan has hard daily limits, and exceeding them makes requests fail rather than billing you. A talk's relay traffic is a few thousand tiny messages, far below the limits.
 
 ## 3. Your Seminar codes

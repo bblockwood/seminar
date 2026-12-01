@@ -171,6 +171,7 @@ export function receiveDeck(keys: TalkKeys, onProgress: (fraction: number) => vo
       roomId: keys.roomId,
       channelKey: keys.channelKey,
       sid,
+      purpose: "fetch",
       onMessage,
       onStatus: (status) => {
         if (status !== "connected" || transfer) return;
@@ -207,6 +208,7 @@ export function codeInUse(keys: TalkKeys): Promise<boolean> {
       roomId: keys.roomId,
       channelKey: keys.channelKey,
       sid,
+      purpose: "check",
       onMessage: (envelope) => {
         if (envelope.sid !== sid) finish(true);
       },

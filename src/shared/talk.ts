@@ -115,6 +115,7 @@ export class Talk {
             roomId: source.keys.roomId,
             channelKey: source.keys.channelKey,
             sid: this.sid,
+            purpose: "talk",
             onMessage: (envelope) => {
               this.heardAt = performance.now();
               if (envelope.type === "deck-request") this.shareDeck(envelope.sid, envelope.body);

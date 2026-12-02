@@ -7,7 +7,7 @@ import type { BuiltDeck } from "../tools/lib/build.ts";
 
 // These run against a production build served by `vite preview` (port 4173), because the
 // service worker exists only there.
-const SITE = "http://localhost:4173/seminar/";
+const SITE = "http://localhost:4173/";
 const CODE = "e2e-offline-code";
 const DECKS = path.resolve(".e2e/d");
 
@@ -123,7 +123,7 @@ test("the caches hold the app and ciphertext only: never a PDF, never a code", a
   expect(audit.names).toContain("seminar-decks-v1");
   expect(audit.names.find((n) => n !== "seminar-decks-v1")).toMatch(/^seminar-shell-[0-9a-f]{12}$/);
   const deckEntries = audit.entries.filter((e) => e.cache === "seminar-decks-v1");
-  expect(deckEntries.map((e) => e.url).sort()).toEqual([`/seminar/d/${deck.deckId}/${deck.fileName}`, `/seminar/d/${deck.deckId}/current.json`].sort());
+  expect(deckEntries.map((e) => e.url).sort()).toEqual([`/d/${deck.deckId}/${deck.fileName}`, `/d/${deck.deckId}/current.json`].sort());
   // The cached deck file is the encrypted one, byte for byte the "LCTW" container.
   expect(deckEntries.find((e) => e.url.endsWith(".bin"))?.head.startsWith("LCTW")).toBe(true);
   // No cache entry anywhere is a PDF.

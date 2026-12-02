@@ -101,7 +101,7 @@ test("two screens: the presenter view in a second window drives the audience win
     presenter.evaluate((src) => (0, eval)(`(${src})`)((window as unknown as { __console: unknown }).__console) as T, pick.toString());
 
   expect(await main.evaluate(() => (window as unknown as { __askedScreen?: string }).__askedScreen)).toBe("Projector");
-  expect(presenter.url()).toMatch(/\/seminar\/#ch=[0-9a-f]{32}$/);
+  expect(presenter.url()).toMatch(/5173\/#ch=[0-9a-f]{32}$/);
   await expect.poll(() => roomPage(main)).toBe(0);
   // The audience window still shows nothing but slides.
   for (const extra of await main.locator("#audience > :not(canvas)").all()) await expect(extra).toBeHidden();

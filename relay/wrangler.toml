@@ -9,7 +9,7 @@ enabled = true
 
 [vars]
 # Comma-separated list of origins allowed to open a WebSocket.
-ALLOWED_ORIGINS = "https://benlockwood.com"
+ALLOWED_ORIGINS = "https://seminar.show,https://benlockwood.com"
 
 [[durable_objects.bindings]]
 name = "ROOMS"

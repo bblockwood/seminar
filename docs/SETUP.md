@@ -6,12 +6,12 @@ Do this once, about 30 minutes total. Fable handles everything else. Dashboard m
 
 ## 1. GitHub
 
-1. **Create the repo.** Create a repository named `seminar`; the name becomes the URL path `/seminar/`.
+1. **Create the repo.** Create a repository named `seminar`. The site is served at a domain of its own, `seminar.show` (step 2a); the app is built for the top of a domain.
    - Public is fine, because decks are encrypted.
    - It can be private only if you have GitHub Pro, since Pages on private repos needs a paid plan. Either way, the published site itself is public.
 2. **Pages source.** In **Settings → Pages**, set **Source** to **GitHub Actions**.
-   - If your user site uses a custom domain, this repo automatically appears at `https://<your-domain>/seminar/`.
-   - Confirm **Enforce HTTPS** is checked on your user site's Pages settings. Fullscreen and the other browser features require HTTPS.
+   - **2a. The domain.** At the domain's DNS (Cloudflare, for seminar.show) add four **A** records for the name `@`, to `185.199.108.153`, `185.199.109.153`, `185.199.110.153` and `185.199.111.153`, and a **CNAME** for `www` to `<your-github-name>.github.io`, each with **Proxy status: DNS only**. Then, in **Settings → Pages**, type the domain under **Custom domain** and **Save**. When the DNS check passes, tick **Enforce HTTPS**: full screen and the other browser features require HTTPS.
+   - The relay must accept the site's address: `ALLOWED_ORIGINS` in `relay/wrangler.toml` lists it, and the relay is redeployed after a change (section 2).
 3. **GitHub CLI.** The publish tool uses it to trigger deploys. On the Mac:
    ```
    brew install gh
@@ -57,13 +57,13 @@ Do this once, about 30 minutes total. Fable handles everything else. Dashboard m
   - Back that file up, e.g. into your password manager's secure notes.
   - Losing it isn't a disaster: republish with `--rotate-code` to get new codes.
 - **Listing them.** `npm run codes` lists them.
-- **On your phone.** Open `<your-domain>/seminar`, enter a code once, and tick **Remember on this device**.
+- **On your phone.** Open `seminar.show`, enter a code once, and tick **Remember on this device**.
 
 ## 4. Before every external talk
 
 1. `npm run publish -- talk.pdf --wait`, which keeps the same code on republish.
 2. On your phone, open the remote and tap the talk. This also caches the slides on the phone.
-3. Do a dry run on your laptop: open `<your-domain>/seminar`, enter the code, choose **Presenter view**, and advance from the phone.
+3. Do a dry run on your laptop: open `seminar.show`, enter the code, choose **Presenter view**, and advance from the phone.
 4. Pack:
    - A USB clicker.
    - The PDF on a USB stick.

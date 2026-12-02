@@ -52,10 +52,10 @@ test("a published deck opens with its code and presents", async ({ page }) => {
 
   // current.json is fetched with a cache-buster; the code never appears in any URL.
   const current = requests.find((u) => u.includes("/current.json"));
-  expect(current).toMatch(new RegExp(`/seminar/d/${deck.deckId}/current\\.json\\?t=\\d+$`));
-  expect(requests.some((u) => u.endsWith(`/seminar/d/${deck.deckId}/${deck.fileName}`))).toBe(true);
+  expect(current).toMatch(new RegExp(`/d/${deck.deckId}/current\\.json\\?t=\\d+$`));
+  expect(requests.some((u) => u.endsWith(`/d/${deck.deckId}/${deck.fileName}`))).toBe(true);
   expect(requests.filter((u) => u.toLowerCase().includes("e2e"))).toEqual([]);
-  expect(page.url()).toBe("http://localhost:5173/seminar/");
+  expect(page.url()).toBe("http://localhost:5173/");
 
   await page.locator("#start").click();
   await expect(page.locator("#audience canvas")).toBeVisible();
@@ -98,12 +98,12 @@ test("a wrong code says so in plain language and lets you try again", async ({ p
 });
 
 test("a network failure is reported as one, not as a wrong code", async ({ page }) => {
-  await page.route("**/seminar/d/**", (route) => route.abort("internetdisconnected"));
+  await page.route("**/d/**", (route) => route.abort("internetdisconnected"));
   await page.goto("./");
   await enter(page, CODE);
   await expect(page.locator("#status")).toHaveText("Could not reach the server. Check the connection and try again.");
-  await page.unroute("**/seminar/d/**");
-  await page.route("**/seminar/d/**", (route) => route.fulfill({ status: 503, body: "busy" }));
+  await page.unroute("**/d/**");
+  await page.route("**/d/**", (route) => route.fulfill({ status: 503, body: "busy" }));
   await enter(page, CODE);
   await expect(page.locator("#status")).toContainText("Could not reach the server.");
 });
@@ -183,7 +183,7 @@ test("the browser's crypto matches the shared test vectors", async ({ page }) =>
   const result = await page.evaluate(
     async ({ vectors, sampleBin }) => {
       // The very modules the entry screen uses, loaded from the dev server.
-      const base = "/seminar/src/core/";
+      const base = "/src/core/";
       const crypto_ = (await import(/* @vite-ignore */ `${base}crypto.ts`)) as typeof import("../src/core/crypto.ts");
       const payload_ = (await import(/* @vite-ignore */ `${base}payload.ts`)) as typeof import("../src/core/payload.ts");
       const { toHex, fromHex } = crypto_;

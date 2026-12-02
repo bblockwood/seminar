@@ -30,7 +30,7 @@ export default defineConfig(({ mode }) => {
   const relayOrigin = relayUrl ? new URL(relayUrl).origin.replace(/^http/, "ws") : "";
 
   return {
-    base: "/seminar/",
+    base: "/",
     build: {
       target: "es2022",
       rollupOptions: {
@@ -41,7 +41,7 @@ export default defineConfig(({ mode }) => {
           sw: page("src/sw/sw.ts"),
         },
         output: {
-          // The service worker must sit at the top of the site, under a fixed name, to control /seminar/.
+          // The service worker must sit at the top of the site, under a fixed name, to control the whole site.
           entryFileNames: (chunk: { name: string }) => (chunk.name === "sw" ? "sw.js" : "assets/[name]-[hash].js"),
         },
       },
@@ -52,15 +52,15 @@ export default defineConfig(({ mode }) => {
         transformIndexHtml: (html: string) => html.replaceAll("__RELAY_ORIGIN__", relayOrigin),
       },
       {
-        // Development and e2e only: serves encrypted test decks from .e2e/d/ at /seminar/d/, where
+        // Development and e2e only: serves encrypted test decks from .e2e/d/ at /d/, where
         // the deployed site serves the `decks` branch. Nothing under .e2e/ is ever built or committed.
         name: "seminar-dev-decks",
         apply: "serve" as const,
         configureServer(server: ViteDevServer) {
-          server.middlewares.use("/seminar/d", serveTestDecks);
+          server.middlewares.use("/d", serveTestDecks);
         },
         configurePreviewServer(server: PreviewServer) {
-          server.middlewares.use("/seminar/d", serveTestDecks);
+          server.middlewares.use("/d", serveTestDecks);
         },
       },
       {

@@ -31,7 +31,7 @@ interface WorkerScope {
   addEventListener(type: "fetch", listener: (ev: FetchEvent) => void): void;
 }
 const sw = self as unknown as WorkerScope;
-const scope = sw.registration.scope; // e.g. https://benlockwood.com/seminar/
+const scope = sw.registration.scope; // e.g. https://seminar.show/
 const base = new URL(scope).pathname;
 
 sw.addEventListener("install", (ev) => {

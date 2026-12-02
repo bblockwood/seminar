@@ -1274,3 +1274,9 @@ Known issues: nothing here can be tried against the real domain before the switc
 5. Open `benlockwood.com/seminar` and `benlockwood.com/talks`: both should end up at `seminar.show`. Say if either does not.
 6. On the iPhone and iPad: delete the old Home Screen icon and add `seminar.show` (the tour's frame 19 has the steps).
 7. Publish any deck once (`npm run publish -- <file.pdf>`): it should print `https://seminar.show`.
+
+### W15.1. The heading reads "Seminar.show" (2026-12-02)
+
+The heading beside the icon, on the opening page and the page where a view is chosen, is "Seminar.show" (Ben). The browser tab's title and the Home Screen name stay "Seminar".
+
+Verification: build; 310 unit tests; 55 e2e tests.

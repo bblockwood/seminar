@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self' __RELAY_ORIGIN__; img-src 'self' blob: data:; font-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; base-uri 'self'; form-action 'none'"
+      content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self' __RELAY_ORIGIN__ https:__DEV_CONNECT__; img-src 'self' blob: data:; font-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; base-uri 'self'; form-action 'none'"
     />
     <meta name="robots" content="noindex" />
     <meta name="theme-color" content="#111418" />
@@ -53,7 +53,14 @@
             <input id="file" type="file" accept="application/pdf,.pdf" />
           </label>
           <div id="drop" class="drop">or drop a PDF here</div>
-          <p class="hint">The PDF is not uploaded or stored anywhere. It opens in this browser, and you get a Seminar code for your other devices.</p>
+          <form id="url-form" class="url-form">
+            <label for="pdf-url">or load a PDF from a web address</label>
+            <div class="code-row">
+              <input id="pdf-url" name="seminar-pdf-url" type="text" inputmode="url" placeholder="https://example.org/slides.pdf" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" />
+              <button id="load-url">Load</button>
+            </div>
+          </form>
+          <p class="hint">A PDF from this device is not uploaded or stored anywhere: it opens in this browser. A PDF from a web address is fetched by this browser straight from that site. Either way you get a Seminar code for your other devices.</p>
         </section>
         <section id="samples" class="card">
           <h2>New here? Take a tour with a sample deck</h2>
@@ -100,6 +107,10 @@
         <p id="deck-summary" class="summary"></p>
         <div id="preview" class="slide preview"></div>
         <p id="local-line" class="phone-status ok">Slides loaded locally: they keep working here if the network fails.</p>
+        <p id="from-line" class="link-row" hidden>
+          <span id="from-text"></span>
+          <button id="copy-link" type="button" title="A link that loads these slides from the same address. Whoever opens it gets a talk of their own.">Copy a link to these slides</button>
+        </p>
         <p id="code-line" class="code-line" hidden>
           Seminar code: <strong id="code-shown"></strong>
           <button id="reveal-code" type="button">Display code</button>

@@ -49,7 +49,10 @@ export default defineConfig(({ mode }) => {
     plugins: [
       {
         name: "seminar-csp-relay-origin",
-        transformIndexHtml: (html: string) => html.replaceAll("__RELAY_ORIGIN__", relayOrigin),
+        // A PDF may be loaded from any https address the person gives (Ben, 2026-12-02). In
+        // development, also from this computer's own servers, for the tests.
+        transformIndexHtml: (html: string, ctx: { server?: unknown }) =>
+          html.replaceAll("__RELAY_ORIGIN__", relayOrigin).replaceAll("__DEV_CONNECT__", ctx.server ? " http://localhost:*" : ""),
       },
       {
         // Development and e2e only: serves encrypted test decks from .e2e/d/ at /d/, where

@@ -39,7 +39,10 @@ they travel encrypted end to end.
   that tells one talk from another (not its code), what the connection is for, and how many
   devices are in the talk. No IP address is recorded with it.
 - The site's pages are static files served by GitHub Pages. GitHub, like any web host, sees the
-  IP address and browser of whoever loads them. The pages make no requests to anyone else.
+  IP address and browser of whoever loads them. The pages make no requests to anyone else,
+  with one exception that you choose: if you load slides from a web address (or open a link that
+  does), your browser fetches that PDF from that site, which sees your IP address as it would
+  if you had opened the PDF there. No cookies and no referring address are sent with it.
 
 **What to keep in mind**
 

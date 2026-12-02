@@ -17,6 +17,8 @@ export interface KeptTalk {
   readonly pdf: ArrayBuffer;
   readonly title: string;
   readonly code: string;
+  /** The web address the slides were loaded from, if they were. */
+  readonly url?: string;
 }
 
 interface Row {
@@ -114,7 +116,7 @@ async function keepNow(talk: KeptTalk): Promise<void> {
   const id = session()?.id ?? crypto.randomUUID();
   const raw = crypto.getRandomValues(new Uint8Array(32));
   const key = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["encrypt"]);
-  const head = new TextEncoder().encode(JSON.stringify({ title: talk.title, code: talk.code }));
+  const head = new TextEncoder().encode(JSON.stringify({ title: talk.title, code: talk.code, ...(talk.url ? { url: talk.url } : {}) }));
   const plain = new Uint8Array(4 + head.length + talk.pdf.byteLength);
   new DataView(plain.buffer).setUint32(0, head.length);
   plain.set(head, 4);
@@ -138,9 +140,9 @@ export async function restoreTalk(): Promise<KeptTalk | null> {
     const key = await crypto.subtle.importKey("raw", fromBase64(held.key), "AES-GCM", false, ["decrypt"]);
     const plain = new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: row.iv }, key, row.data));
     const headLength = new DataView(plain.buffer).getUint32(0);
-    const head = JSON.parse(new TextDecoder().decode(plain.subarray(4, 4 + headLength))) as { title?: unknown; code?: unknown };
+    const head = JSON.parse(new TextDecoder().decode(plain.subarray(4, 4 + headLength))) as { title?: unknown; code?: unknown; url?: unknown };
     if (typeof head.title !== "string" || typeof head.code !== "string") throw new Error("damaged");
-    return { pdf: plain.slice(4 + headLength).buffer, title: head.title, code: head.code };
+    return { pdf: plain.slice(4 + headLength).buffer, title: head.title, code: head.code, ...(typeof head.url === "string" ? { url: head.url } : {}) };
   } catch {
     await forgetTalk();
     return null;

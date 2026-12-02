@@ -597,3 +597,22 @@ kbd {
   user-select: text;
   -webkit-user-select: text;
 }
+
+/* A PDF from a web address, under the file button. */
+.url-form {
+  margin-top: 0.9rem;
+}
+.url-form label {
+  display: block;
+  margin-bottom: 0.3rem;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+/* An address is long: ordinary text, not the large letters a Seminar code is typed in. */
+.entry .url-form input[type="text"] {
+  font: 1rem system-ui, -apple-system, "Segoe UI", sans-serif;
+  padding: 0.55rem 0.7rem;
+}
+.url-form .code-row button {
+  font-size: 1rem;
+}

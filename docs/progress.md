@@ -1280,3 +1280,22 @@ Known issues: nothing here can be tried against the real domain before the switc
 The heading beside the icon, on the opening page and the page where a view is chosen, is "Seminar.show" (Ben). The browser tab's title and the Home Screen name stay "Seminar".
 
 Verification: build; 310 unit tests; 55 e2e tests.
+
+### W16. Slides from a web address, and links that load them (2026-12-02)
+
+**Plan.** Ben: a field on the opening page for the address of a publicly posted PDF, loaded by the browser like a PDF opened from a file; once loaded, a button copies a link (`seminar.show/#pdf=<address>`) that loads the same deck for whoever opens it. This is a deliberate exception to "no third-party requests": the browser fetches a file from an address the person gives. Only sites that allow other sites to read their files (CORS) can be loaded from; the rest get a message saying to download the PDF instead.
+
+**Done.**
+- **Opening page:** "or load a PDF from a web address", a field and **Load**, under the file button.
+- **Loading:** `src/shared/fetch-pdf.ts` fetches with progress and says plainly when a site can't be loaded from, answers an error, or gives something that is not a PDF. `src/core/pdf-link.ts` holds the pure parts (which addresses are accepted, the link and reading it back).
+- **Once loaded:** "Slides from <site>" and **Copy a link to these slides**; the link is in the address bar as well. Opening a `#pdf=` link loads the deck at once.
+- **Security policy:** `connect-src` allows any https address. CLAUDE.md, TESTERS.md (Privacy) and README say so.
+
+Verification: build; 318 unit tests (new: accepted and refused addresses, the link round trip, the PDF check); 58 e2e tests (new `e2e/w16.spec.ts`: load by address, the copied link opens the same deck under another code, another site that allows it, one that does not, a page that is not a PDF, a 404, a `javascript:` address, and a kept talk surviving a reload of the link).
+
+Known issues: not tried against real sites from here. Which hosts allow it is theirs to decide: GitHub Pages and raw GitHub files should; Google Drive, most university servers and arXiv probably do not. Notes kept in a file beside the PDF (`.pdfpc`) are not fetched; notes inside the PDF work as always.
+
+**Ben checklist**
+1. Put a PDF somewhere on benlockwood.com, paste its address on seminar.show, and **Load**. Then **Copy a link to these slides** and open the link on the phone on cellular: the same slides, under a different code.
+2. Try a Dropbox link and a PDF on a university server, and note what the page says for each.
+3. On a classroom PC, open such a link from an email: the slides should be ready with no file to carry.

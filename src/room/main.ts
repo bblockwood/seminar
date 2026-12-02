@@ -25,6 +25,8 @@ import { Talk } from "../shared/talk";
 import type { TalkSource } from "../shared/talk";
 import { LocalHub } from "./local-hub";
 import { deriveKeys } from "../core/crypto";
+import { nameFromUrl, parsePdfUrl, pdfLink, pdfUrlFromHash } from "../core/pdf-link";
+import { fetchPdf } from "../shared/fetch-pdf";
 import { showSetupTip } from "../shared/setup-tip";
 import { canKeep, forgetTalk, keepSettled, keepTalk, keepWanted, restoreTalk, setKeepWanted, sweepKept } from "../shared/keep";
 import { Presentation } from "./presentation";
@@ -57,6 +59,8 @@ let active: PresenterConsole | null = null;
 let preview: SlideSurface | null = null;
 /** The code of the open talk, in memory only, so a republished deck can be fetched again. */
 let currentCode = "";
+/** The web address these slides were loaded from, if they were (Ben, 2026-12-02). */
+let loadedFrom: string | null = null;
 /** True on the presenter's own device (the talk is remembered here): only then are preferences stored. */
 let ownDevice = false;
 /** The split the deck's own settings and shape suggest; the user can turn it off before the talk starts. */
@@ -288,6 +292,7 @@ function showReady(): void {
   document.documentElement.style.setProperty("--slide-aspect", String(talk.deck.aspect));
   preview ??= new SlideSurface($("preview"), talk.deck, 2);
   showTalkStatus();
+  $("from-line").hidden = loadedFrom === null;
   showKeep();
   (small ? presenterButton : startButton).focus();
 }
@@ -347,6 +352,9 @@ async function dropTalk(): Promise<void> {
   const old = talk;
   talk = null;
   currentCode = "";
+  loadedFrom = null;
+  // The address bar's link to slides at a web address goes with them; `showFrom` puts it back.
+  if (window.location.hash.startsWith("#pdf=")) history.replaceState(null, "", window.location.pathname);
   ownDevice = false;
   codeRevealed = false;
   shownSlidesHere = false;
@@ -561,7 +569,7 @@ async function keepCurrent(): Promise<void> {
   const current = talk;
   if (!current || !keepable() || !current.source.joinCode) return;
   try {
-    await keepTalk({ pdf: current.source.pdf, title: current.source.title, code: current.source.joinCode });
+    await keepTalk({ pdf: current.source.pdf, title: current.source.title, code: current.source.joinCode, ...(loadedFrom ? { url: loadedFrom } : {}) });
     kept = talk === current;
     if (!kept) void forgetTalk();
   } catch {
@@ -584,21 +592,89 @@ keepBox.addEventListener("change", () => {
   }
 });
 
-/** After a reload: the talk this tab kept, with the same code and a fresh connection. */
-async function reopenKept(): Promise<boolean> {
+/**
+ * After a reload: the talk this tab kept, with the same code and a fresh connection. With
+ * `onlyFrom`, only if it was loaded from that address (the page was opened by a link to it).
+ */
+async function reopenKept(onlyFrom?: string): Promise<boolean> {
   if (!canKeep()) return false;
   void sweepKept();
   const found = await restoreTalk();
   if (!found) return false;
+  if (onlyFrom !== undefined && found.url !== onlyFrom) {
+    await forgetTalk();
+    return false;
+  }
   const ok = await load(async () => {
     setStatus("Reopening your slides…");
     return { pdf: found.pdf, title: found.title, notes: NO_NOTES, targetMs: null, published: "", keys: await deriveKeys(found.code), joinCode: found.code, originator: true };
   });
   kept = ok;
-  if (ok) showKeep();
-  else void forgetTalk();
+  if (ok) {
+    showKeep();
+    if (found.url) showFrom(found.url);
+  } else void forgetTalk();
   return ok;
 }
+
+// ---------------------------------------------------------------- slides from a web address
+
+/** "Slides from example.org", the button that copies a link to them, and the link in the address bar. */
+function showFrom(url: string | null): void {
+  loadedFrom = url;
+  $("from-line").hidden = url === null;
+  if (url === null) return;
+  $("from-text").textContent = `Slides from ${new URL(url).hostname}`;
+  $("from-text").title = url;
+  // The address bar holds the link too, so a bookmark or a reload comes back to these slides.
+  history.replaceState(null, "", `#pdf=${encodeURIComponent(url)}`);
+}
+
+function openUrl(url: URL): void {
+  kept = false;
+  void forgetTalk();
+  void load(async () => {
+    setStatus(`Loading slides from ${url.hostname}…`);
+    const bytes = await fetchPdf(url, (fraction) => setStatus(`Loading slides from ${url.hostname}… ${Math.round(fraction * 100)}%`));
+    const { code, keys } = await makeJoinCode();
+    return { pdf: bytes, title: nameFromUrl(url), notes: NO_NOTES, targetMs: null, published: "", keys, joinCode: code, originator: true };
+  }).then((ok) => {
+    if (!ok) return;
+    showFrom(url.href);
+    if (keepWanted()) void keepCurrent();
+  });
+}
+
+$("url-form").hidden = FROM_DISK;
+$<HTMLFormElement>("url-form").addEventListener("submit", (ev) => {
+  ev.preventDefault();
+  const field = $<HTMLInputElement>("pdf-url");
+  if (field.value.trim() === "") return;
+  const url = parsePdfUrl(field.value);
+  if (!url) {
+    setStatus("That is not a web address this can load from. It should start with https://", true);
+    return;
+  }
+  field.value = "";
+  openUrl(url);
+});
+
+$("copy-link").addEventListener("click", () => {
+  const button = $<HTMLButtonElement>("copy-link");
+  button.blur();
+  if (!loadedFrom) return;
+  const link = pdfLink(`${window.location.origin}${import.meta.env.BASE_URL}`, loadedFrom);
+  const done = (ok: boolean): void => {
+    const was = "Copy a link to these slides";
+    button.textContent = ok ? "Link copied" : "Could not copy: the link is in the address bar";
+    window.setTimeout(() => (button.textContent = was), ok ? 2000 : 5000);
+  };
+  if (!navigator.clipboard) return done(false);
+  navigator.clipboard.writeText(link).then(
+    () => done(true),
+    () => done(false),
+  );
+});
 
 $("reconnect").addEventListener("click", () => {
   ($("reconnect") as HTMLButtonElement).blur();
@@ -1065,6 +1141,19 @@ if (packedDeck && typeof ResizeObserver !== "undefined") {
     void forgetTalk();
     openByCode(decodeURIComponent(linked), false);
   } else {
-    void reopenKept();
+    // A link to slides at a web address: seminar.show/#pdf=<address>. If this tab kept those very
+    // slides (the page was reloaded), they come back as they were; otherwise they are fetched.
+    const linkedPdf = pdfUrlFromHash(window.location.hash);
+    if (linkedPdf) {
+      void reopenKept(linkedPdf.href).then((ok) => {
+        if (!ok) openUrl(linkedPdf);
+      });
+    } else {
+      if (window.location.hash.startsWith("#pdf=")) {
+        history.replaceState(null, "", window.location.pathname);
+        setStatus("That link's address is not one this can load from.", true);
+      }
+      void reopenKept();
+    }
   }
 }

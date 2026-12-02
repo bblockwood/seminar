@@ -1299,3 +1299,12 @@ Known issues: not tried against real sites from here. Which hosts allow it is th
 1. Put a PDF somewhere on benlockwood.com, paste its address on seminar.show, and **Load**. Then **Copy a link to these slides** and open the link on the phone on cellular: the same slides, under a different code.
 2. Try a Dropbox link and a PDF on a university server, and note what the page says for each.
 3. On a classroom PC, open such a link from an email: the slides should be ready with no file to carry.
+
+### W16.1. A tab icon Safari should leave alone (2026-12-02)
+
+Safari showed the tab icon with a white rim. The tab icon is now its own file, a brighter blue square (`public/favicon.png`); see `decisions.md`. Not verified: there is no Safari here.
+
+Verification: build; 318 unit tests; 58 e2e tests.
+
+**Ben checklist**
+1. After the deploy, open seminar.show in Safari in a new window. Safari keeps old tab icons for a long time: if the old one still shows, quit Safari, delete the folder `~/Library/Safari/Favicon Cache`, and open it again. Say whether the rim is gone.

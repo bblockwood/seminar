@@ -36,9 +36,9 @@ replaceOnce(
   "the content security policy",
 );
 html = html.replace(/<link rel="(manifest|apple-touch-icon|icon)"[^>]*>\s*/g, "");
-// The tab's icon, drawn inside the page: there is no file beside it to fetch. Square and in the
-// brighter blue of public/favicon.png, for the same reason (Safari's white plate behind dark icons).
-const ICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><rect width="1024" height="1024" fill="#2F6FED"/><g fill="#FFFFFF"><path d="M254 357 Q246 360 241 371 L228 395 Q220 410 233 418 Q238 422 246 421 L778 351 Q794 349 789 333 L758 272 Q754 261 743 265 Z"/><path d="M489 406 L531 400 L531 756 L489 756 Z"/><rect x="317" y="756" width="390" height="43" rx="21.5"/></g></svg>`;
+// The tab's icon, drawn inside the page: there is no file beside it to fetch. Rounded like the
+// icon on the page, in the brighter blue of public/favicon.png (Safari puts a white plate behind dark icons).
+const ICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><rect width="1024" height="1024" rx="228" fill="#2F6FED"/><g fill="#FFFFFF"><path d="M254 357 Q246 360 241 371 L228 395 Q220 410 233 418 Q238 422 246 421 L778 351 Q794 349 789 333 L758 272 Q754 261 743 265 Z"/><path d="M489 406 L531 400 L531 756 L489 756 Z"/><rect x="317" y="756" width="390" height="43" rx="21.5"/></g></svg>`;
 replaceOnce(/<title>/, `<link rel="icon" href="data:image/svg+xml,${encodeURIComponent(ICON)}" />\n    <title>`, "the title");
 replaceOnce(/<link rel="stylesheet"[^>]*>/, `<style>${css.replaceAll("</style", "<\\/style")}</style>`, "the stylesheet");
 html = html.replace(/<script type="module"[^>]*src="[^"]*"[^>]*><\/script>\s*/g, "");

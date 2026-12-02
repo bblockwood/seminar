@@ -1057,7 +1057,7 @@ if (packedDeck && typeof ResizeObserver !== "undefined") {
 } else {
   registerServiceWorker();
   showChooser();
-  // A link with the code after #: …/seminar#c=<code>. Taken out of the address bar at once so it
+  // A link with the code after #: seminar.show/#c=<code>. Taken out of the address bar at once so it
   // isn't left on screen.
   const linked = /^#c=(.+)$/.exec(window.location.hash)?.[1];
   if (linked) {

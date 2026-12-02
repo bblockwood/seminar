@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 
 /** Where the site is served. The room PC opens this; the publish tool polls it with --wait. */
-export const SITE_URL = "https://benlockwood.com/seminar";
+export const SITE_URL = "https://seminar.show";
 
 export const REPO_ROOT = path.resolve(import.meta.dirname, "..", "..");
 

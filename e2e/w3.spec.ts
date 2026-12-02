@@ -263,7 +263,7 @@ test("a phone drives the room PC: steps, notes, clock, slide grid, back, black, 
   // The sheet is about the connection only: the code, where to join, the numbers.
   await expect(phone.locator("#sheet-more")).toContainText("Connection settings");
   await expect(phone.locator("#sheet-code")).toHaveText(CODE);
-  await expect(phone.locator("#join-text")).toHaveText("localhost:5173/seminar");
+  await expect(phone.locator("#join-text")).toHaveText("localhost:5173");
   // Who is in the talk, each with a dot.
   await expect(phone.locator("#devices .device")).toHaveCount(2);
   await expect(phone.locator("#devices .device").first()).toHaveText(/: showing the slides · runs the talk$/);
@@ -1119,7 +1119,7 @@ test("a PDF opened on one device gets a code; a device that joins with it is sen
   const frame = /Frame (\d+) \/ 9/.exec((await phone.locator("#frame-line").textContent()) ?? "")?.[1];
   await phone.locator("#link").click();
   await expect(phone.locator("#sheet-code")).toHaveText(code);
-  await expect(phone.locator("#join-text")).toHaveText("localhost:5173/seminar");
+  await expect(phone.locator("#join-text")).toHaveText("localhost:5173");
   await phone.locator("#more-close").click();
 
   // On the room's computer: the code, and nothing else. The slides arrive through the relay.
@@ -1219,14 +1219,14 @@ test("each device chooses what it shows, and can change its mind without leaving
 
 test("the old /remote and /present addresses lead to the one page, and keep a code link", async ({ page }) => {
   await page.goto("remote/");
-  await expect(page).toHaveURL(/\/seminar\/$/);
+  await expect(page).toHaveURL(/^http:\/\/localhost:5173\/$/);
   await expect(page.locator("#code")).toBeVisible();
   await page.goto("present/");
-  await expect(page).toHaveURL(/\/seminar\/$/);
+  await expect(page).toHaveURL(/^http:\/\/localhost:5173\/$/);
   await expect(page.locator("#code")).toBeVisible();
   await page.goto(`present/#c=${CODE}`);
   await expect(page.locator("#ready")).toBeVisible();
-  expect(page.url()).toBe("http://localhost:5173/seminar/"); // the code is taken out of the address bar
+  expect(page.url()).toBe("http://localhost:5173/"); // the code is taken out of the address bar
 });
 
 test("relay refuses other origins, bad room ids and non-WebSocket requests", async ({ request }) => {
@@ -1351,7 +1351,7 @@ test("a link opens the presenter view; a newer publish on the room PC offers a r
   await phone.goto(`./#c=${CODE}`);
   await phone.locator("#presenter").click();
   await expect(phone.locator("#console")).toBeVisible();
-  expect(phone.url()).toBe("http://localhost:5173/seminar/"); // the code is taken out of the address bar
+  expect(phone.url()).toBe("http://localhost:5173/"); // the code is taken out of the address bar
   expect(await phone.evaluate(() => localStorage.length)).toBe(0); // not remembered unless asked
 
   // Ben republishes; the room PC opens the new copy while the phone still has the old one.

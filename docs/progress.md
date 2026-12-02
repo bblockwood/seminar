@@ -1252,3 +1252,25 @@ Verification: build; 310 unit tests; 55 e2e tests (the overview test now clicks 
 
 **Ben checklist**
 1. On the phone's presenter view, open the overview on a deck with builds and tap a build number on a frame you are not in: the talk should go to that build, and the number should not be too small to hit.
+
+### W15. The site moves to seminar.show (2026-12-02)
+
+**Plan.** Ben registered seminar.show (DNS at Cloudflare, pointing at GitHub Pages). The app is built for the top of a domain instead of `/seminar/`: base path `/`, the web manifest, the publish tool's site address, the sample deck's address, the docs. The relay accepts both `https://seminar.show` and `https://benlockwood.com`. Ben then sets the custom domain in the repository's Pages settings.
+
+**Done.**
+- Base path `/` (Vite, the web manifest, the service worker's scope, Playwright, the screenshots script); the dev server is now `http://localhost:5173/`.
+- `https://seminar.show` in the publish tool, the sample deck (rebuilt, screenshots retaken), README, TESTERS.md and SETUP.md (which now has the DNS records and the custom-domain step).
+- The relay's `ALLOWED_ORIGINS` lists `https://seminar.show` and `https://benlockwood.com`.
+
+Verification: build; 310 unit tests; 55 e2e tests.
+
+Known issues: nothing here can be tried against the real domain before the switch. Home Screen icons, remembered talks and the "Keep these slides" tick start over at the new address (browser storage belongs to an address). Whether GitHub redirects `benlockwood.com/seminar` to `seminar.show` by itself is expected, not verified.
+
+**Ben checklist** (in this order, at one sitting)
+1. Redeploy the relay, so it accepts the new address: `npm --prefix relay run deploy`. Harmless to the current site.
+2. Merge this pull request. Until step 3 the site at `benlockwood.com/seminar` loads a blank page.
+3. On github.com: the `seminar` repository → **Settings → Pages** → under **Custom domain** type `seminar.show` → **Save**. Wait for the DNS check (minutes, sometimes up to an hour), then tick **Enforce HTTPS**.
+4. Open `https://seminar.show`: open the tour, and check the line under the Seminar code says "Other devices join with this code at seminar.show" with a green dot. Join from the phone on cellular.
+5. Open `benlockwood.com/seminar` and `benlockwood.com/talks`: both should end up at `seminar.show`. Say if either does not.
+6. On the iPhone and iPad: delete the old Home Screen icon and add `seminar.show` (the tour's frame 19 has the steps).
+7. Publish any deck once (`npm run publish -- <file.pdf>`): it should print `https://seminar.show`.

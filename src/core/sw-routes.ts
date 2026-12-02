@@ -22,7 +22,7 @@ export interface Route {
 const CURRENT = /^(d\/[0-9a-f]{32}\/)current\.json$/;
 const BIN = /^(d\/[0-9a-f]{32}\/)[0-9a-f]{16}\.bin$/;
 
-/** `base` is the app's base path with a trailing slash, e.g. `/seminar/`. */
+/** `base` is the app's base path with a trailing slash, e.g. `/` or `/seminar/`. */
 export function classify(pathname: string, base: string): Route {
   if (!pathname.startsWith(base)) {
     // `/seminar` without the slash is the app's entry page too.

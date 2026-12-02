@@ -27,7 +27,7 @@ docs/          native-spec.md, decisions.md, progress.md, spikes/
 ## Commands
 
 - Setup: `npm ci` and `npm --prefix relay ci`.
-- Dev: `npm run dev` (Vite, http://localhost:5173/seminar/) and `npm --prefix relay run dev` (`wrangler dev`).
+- Dev: `npm run dev` (Vite, http://localhost:5173/) and `npm --prefix relay run dev` (`wrangler dev`).
 - Tests: `npm test` (Vitest) and `npm run e2e` (Playwright, Chromium).
 - Build: `npm run build`.
 - Relay deploy: `npm --prefix relay run deploy`. This needs `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` in the environment; see SETUP.md.
@@ -67,7 +67,7 @@ docs/          native-spec.md, decisions.md, progress.md, spikes/
 
 - **Fullscreen and window placement need a user gesture.** Start them only from the Start click handler.
 - **Window Management:** `getScreenDetails()` triggers a permission prompt in Chromium. Mirrored displays look like one screen.
-- **Base path is `/seminar/`.** Every asset and service worker URL must respect it.
+- **Base path is `/`** (the site is seminar.show; it was `/talks/`, then `/seminar/`, on benlockwood.com). Still build every asset and service worker URL from `import.meta.env.BASE_URL`, so a copy hosted under a path keeps working.
 - **Caching:** Pages caches about 10 min, so follow SPEC §4.5 and the W0 findings.
 - **Deploy trigger:** the orphan `decks` branch can't trigger the workflow, so the publish tool triggers it via `gh workflow run`.
 - **Verify, don't guess.** Check browser API support (keyboard lock, wake lock, window management) at runtime and degrade gracefully. Check current docs rather than assuming API details.

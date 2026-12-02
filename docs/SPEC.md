@@ -4,7 +4,7 @@
 
 - **Owner:** Ben. **Builder:** Fable via Claude Code.
 - **Repo:** `seminar`. The repo name becomes the URL path.
-- **Hosting:** GitHub Pages at `https://<ben's domain>/seminar/`, plus a Cloudflare Worker relay.
+- **Hosting:** GitHub Pages at `https://seminar.show/` (since 2026-12-02; before that under `/seminar/` on Ben's domain, which is what the paths below still show), plus a Cloudflare Worker relay.
 - **Native spec:** this document builds on the native app's spec, copied into this repo at `docs/native-spec.md`. Sections cited as "Native §x" refer to it. Where this spec is silent, Native wins.
 
 ---

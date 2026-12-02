@@ -3,7 +3,7 @@
 Present a PDF slide deck from someone else's lectern computer, using only its browser.
 
 1. On your own computer, publish the deck: `npm run publish -- talk.pdf --code bunching --wait`.
-2. On the room's computer, open `https://benlockwood.com/seminar`, type the code, click **Audience view**.
+2. On the room's computer, open `https://seminar.show`, type the code, click **Audience view**.
 3. On your phone, tablet or laptop, open the same address, type the same code, and choose **Presenter view**: your notes, the next slide, a clock, and the controls. Open it on as many devices as you like.
 
 Every device that opens the same code is in the same talk, in any order. Open it on your laptop first and you are rehearsing; when the room's computer joins and shows the slides, it picks the talk up where it stands.
@@ -95,7 +95,7 @@ Not yet tried anywhere: a Windows classroom PC, a hardware clicker, and Firefox 
 
 ```
 npm ci && npm --prefix relay ci
-npm run dev                      # http://localhost:5173/seminar/
+npm run dev                      # http://localhost:5173/
 npm --prefix relay run dev       # local relay on :8787
 npm test                         # unit tests (Vitest)
 npm run e2e                      # end-to-end tests (Playwright, Chromium)

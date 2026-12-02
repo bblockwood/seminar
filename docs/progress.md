@@ -1308,3 +1308,12 @@ Verification: build; 318 unit tests; 58 e2e tests.
 
 **Ben checklist**
 1. After the deploy, open seminar.show in Safari in a new window. Safari keeps old tab icons for a long time: if the old one still shows, quit Safari, delete the folder `~/Library/Safari/Favicon Cache`, and open it again. Say whether the rim is gone.
+
+### W16.2. The tab icon has rounded corners (2026-12-02)
+
+The brighter tab icon removed Safari's white rim (Ben). It is now a rounded square with transparent corners, like the icon on the page; a packed copy's tab icon matches.
+
+Verification: build; 318 unit tests; 58 e2e tests.
+
+**Ben checklist**
+1. In Safari, after the deploy (and after clearing `~/Library/Safari/Favicon Cache` if the old icon shows): the tab icon should be rounded, with no white rim. If the rim is back, say so: the transparent corners would be the cause.

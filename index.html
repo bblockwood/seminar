@@ -40,9 +40,7 @@
 
       <section id="choose" hidden>
         <p class="tagline">
-          A streamlined PDF presenter that runs in the browser. Show the slides full screen for the audience, keep a
-          presenter view with notes, the next slide and a clock for yourself, and run the same talk from several
-          devices at once.
+          A full-featured PDF presenter that runs in the browser. Transfer slides seamlessly across devices. Present from one device and display a console with notes and a clock from another. 
         </p>
 
         <div id="saved" class="saved" hidden></div>
@@ -60,15 +58,13 @@
               <button id="load-url">Load</button>
             </div>
           </form>
-          <p class="hint">A PDF from this device is not uploaded or stored anywhere: it opens in this browser. A PDF from a web address is fetched by this browser straight from that site. Either way you get a Seminar code for your other devices.</p>
+          <p class="hint">Your PDF is not stored anywhere. It opens locally in this browser, and transfers directly (encrypted) between your devices that join with the Seminar code.</p>
         </section>
         <section id="samples" class="card">
-          <h2>New here? Take a tour with a sample deck</h2>
+          <h2>Learn how it works with a sample deck</h2>
           <div class="choices"><button id="sample-tour" type="button">A tour of Seminar</button></div>
           <p class="hint">
-            A short deck on what Seminar is, how to use it and how it works, with builds, speaker notes, an outline
-            and links between slides. Choose <strong>Presenter view</strong> to see the notes. Its LaTeX source,
-            to see how it is made: <a id="sample-tour-tex" href="samples/tour.tex" download="seminar-tour.tex">tour.tex</a>.
+            A short slide deck explaining what Seminar is, how to use it, and how it works. Choose <strong>Console</strong> view to see the notes. LaTeX source: <a id="sample-tour-tex" href="samples/tour.tex" download="seminar-tour.tex">tour.tex</a>.
           </p>
         </section>
         <div id="fixtures" class="choices" hidden></div>
@@ -94,10 +90,7 @@
             <label class="check small"><input id="remember" type="checkbox" /> Remember this talk on this device (only on your own)</label>
           </form>
           <p class="hint">
-            Every device that enters the same code joins the same talk and stays in step, and each one chooses what it
-            shows. Put the slides on the room's computer and keep your notes on a laptop, or drive from your phone. The
-            slides reach a joining device encrypted. A talk published ahead of time opens with its code here too. On a
-            shared computer, use a private or InPrivate window.
+            Every device that enters the same code joins the same talk and stays in sync. Load Console view on your laptop, then join for Projector view from the room's computer. Or load from the room's computer and then join to control remotely from your phone. 
           </p>
         </section>
       </section>
@@ -130,8 +123,8 @@
 
         <p class="views-head">On this device, show…</p>
         <div class="views">
-          <button id="start" class="primary">Audience view<small>the slides, full screen</small></button>
-          <button id="presenter" class="primary">Presenter view<small>notes, controls</small></button>
+          <button id="start" class="primary">Projector view<small>the slides, full screen</small></button>
+          <button id="presenter" class="primary">Console view<small>notes, controls</small></button>
           <button id="both" class="primary">Both views<small id="both-small">for two screens</small></button>
         </div>
         <p id="fs-problem" class="problem" hidden>
@@ -147,11 +140,11 @@
             <kbd>Delete</kbd> back after a jump · <kbd>B</kbd> black · <kbd>W</kbd> whiteboard · <span id="key-clock"><kbd>T</kbd> pause clock ·</span>
             <kbd>Esc</kbd> twice to come back to this page · <kbd>F5</kbd> here (a clicker's start button) reenters where you left off
           </p>
-          <p class="hint">In the presenter view, type <kbd>?</kbd> to see the keys at any time.</p>
+          <p class="hint">In any view, type <kbd>?</kbd> to see keyboard shortcuts any time.</p>
         </section>
         <p id="pack-row" class="pack-row" hidden>
           <button id="pack" type="button">Download a packed copy</button>
-          <span class="hint">One file with these slides and Seminar inside it. Carry it on a thumb drive and open it in Chrome or Edge on a computer with no connection. A packed copy shows the Audience view only.</span>
+          <span class="hint">One file with these slides and Seminar inside it. Carry it on a thumb drive and open it in Chrome or Edge on a computer with no connection. A packed copy shows the Projector view only.</span>
         </p>
         <p id="leave-row" class="leave-row">
           <button id="another" title="This device leaves and forgets the slides; the talk goes on for the others">Leave this talk</button>
@@ -164,8 +157,8 @@
         <p>
           © 2026 Benjamin Lockwood ·
           <a id="foot-license" href="LICENSE.txt" target="_blank" rel="noopener">MIT License</a> ·
-          <a href="https://github.com/bblockwood/seminar" target="_blank" rel="noopener">Source</a> ·
-          <a id="foot-notices" href="notices.html" target="_blank" rel="noopener">Open-source notices</a>
+          <a href="https://github.com/bblockwood/seminar" target="_blank" rel="noopener">GitHub</a> ·
+          <a id="foot-notices" href="notices.html" target="_blank" rel="noopener">Notices</a>
         </p>
         <p>
           Privacy: no accounts, cookies or tracking. Your slides go only to devices that join with your Seminar code, encrypted end to end.

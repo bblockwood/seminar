@@ -6,7 +6,7 @@ import { buildDeck } from "../tools/lib/build.ts";
 
 // Mode B cannot be tested on real hardware here, so the Window Management API is faked: two
 // screens are reported, and full screen ignores which screen was asked for. What is tested is
-// everything else: the second window, the channel between the windows, and the presenter view.
+// everything else: the second window, the channel between the windows, and the console view.
 const CODE = "e2e-presenter-code";
 const DECKS = path.resolve(".e2e/d");
 const SRC = path.resolve(".e2e/w4src");
@@ -89,7 +89,7 @@ const byCode = async (page: Page): Promise<void> => {
   await page.locator("#code").press("Enter");
 };
 
-test("two screens: the presenter view in a second window drives the audience window", async ({ browser }) => {
+test("two screens: the console view in a second window drives the audience window", async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 1280, height: 720 } });
   await fakeTwoScreens(context);
   const { main, presenter } = await startTwoScreens(context, byCode);
@@ -106,7 +106,7 @@ test("two screens: the presenter view in a second window drives the audience win
   // The audience window still shows nothing but slides.
   for (const extra of await main.locator("#audience > :not(canvas)").all()) await expect(extra).toBeHidden();
 
-  // The same presenter view as on any other device, here joined without a code or the relay.
+  // The same console view as on any other device, here joined without a code or the relay.
   expect(await view((h) => h.kind())).toBe("local");
   expect(await view((h) => h.layout())).toBe("wide");
   await expect(presenter.locator("#bar-where")).toHaveText("Frame 1 / 7");
@@ -168,7 +168,7 @@ test("two screens: the presenter view in a second window drives the audience win
   await expect(presenter.locator("#drawbar")).toBeHidden();
   await expect(main.locator("#audience")).toBeVisible();
 
-  // The timings panel lives here, never on the audience view.
+  // The timings panel lives here, never on the projector view.
   await presenter.keyboard.press("Control+Shift+D");
   await expect(presenter.locator("#debug")).toContainText("input → audience draw");
   await expect(presenter.locator("#debug")).toContainText("follows, wide");
@@ -197,7 +197,7 @@ test("two screens: the presenter view in a second window drives the audience win
   await expect.poll(() => presenter.evaluate(() => (window as unknown as { __moves: number[][] }).__moves.at(-1))).toEqual([0, 0]);
   await expect(main.locator("#audience")).toBeVisible();
 
-  // Keys in the audience window still work, and the presenter view follows.
+  // Keys in the audience window still work, and the console view follows.
   const where = await presenter.locator("#bar-where").textContent();
   await main.bringToFront();
   await main.keyboard.press("ArrowRight");
@@ -335,7 +335,7 @@ test("a browser that cannot place windows (Safari, Firefox): Both views opens tw
   await expect(main.locator("#both")).toBeEnabled();
   await expect(main.locator("#both-small")).toHaveText("for two screens");
 
-  // One click: the presenter view opens in a second window, the slides start in this one.
+  // One click: the console view opens in a second window, the slides start in this one.
   const [presenter] = await Promise.all([context.waitForEvent("page"), main.locator("#both").click()]);
   await expect(presenter.locator("#console")).toBeVisible({ timeout: 15_000 });
   await expect(main.locator("#audience")).toBeVisible();

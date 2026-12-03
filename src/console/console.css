@@ -1430,7 +1430,7 @@ button.wide {
   display: none;
 }
 
-/* While the presenter view is up the page itself never scrolls or bounces (an iPad would let the
+/* While the console view is up the page itself never scrolls or bounces (an iPad would let the
    whole view slide under a finger); only the notes, the outline, the overview and the sheets scroll. */
 html.presenting,
 html.presenting body {
@@ -1483,7 +1483,7 @@ html.presenting input {
 }
 /* Opened from the Home Screen, an iPad or iPhone lays its status bar, fading to black, over the
    top of the page: everything that fills the screen keeps clear of it by the same amount (the
-   presenter view, its sheets, overview, pop-ups and dialogs, and the slides' overview and card). */
+   console view, its sheets, overview, pop-ups and dialogs, and the slides' overview and card). */
 @media (display-mode: standalone) {
   :root {
     --status-clear: 2.2rem;

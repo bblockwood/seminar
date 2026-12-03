@@ -61,7 +61,7 @@ test("presents a deck: builds, frames, jump by number, back", async ({ page }) =
   await expect(page.locator("#deck-summary")).toHaveText("9 frames, 23 pages");
   await start(page);
 
-  // Full screen, entry screen gone, nothing to see but the canvas in the audience view.
+  // Full screen, entry screen gone, nothing to see but the canvas in the projector view.
   expect(await page.evaluate(() => document.fullscreenElement?.id)).toBe("audience");
   await expect(page.locator("#entry")).toBeHidden();
   expect(await page.locator("#audience > canvas").count()).toBe(1);
@@ -165,7 +165,7 @@ test("clicking a link follows it, Delete goes back, clicks elsewhere do nothing"
   const top = box.y + (box.height - slideHeight) / 2;
   expect(slide.cw).toBeGreaterThan(0);
 
-  // A click on plain slide area advances, as in the presenter view.
+  // A click on plain slide area advances, as in the console view.
   await page.mouse.click(left + slideWidth * 0.5, top + slideHeight * 0.02);
   await expect.poll(() => committed(page)).toBe(from + 1);
   await page.keyboard.press("ArrowLeft");

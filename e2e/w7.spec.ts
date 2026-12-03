@@ -108,7 +108,7 @@ test("the footer: copyright, licence, source, generated notices, and a privacy l
   const footer = page.locator("#site-footer");
   await expect(footer).toContainText("© 2026 Benjamin Lockwood");
   await expect(footer).toContainText("Privacy: no accounts, cookies or tracking.");
-  await expect(footer.locator('a[href="https://github.com/bblockwood/seminar"]')).toHaveText("Source");
+  await expect(footer.locator('a[href="https://github.com/bblockwood/seminar"]')).toHaveText("GitHub");
   await expect(footer.locator('a[href="https://github.com/bblockwood/seminar/blob/main/TESTERS.md#privacy"]')).toHaveText("Details");
   const href = (id: string): Promise<string> => page.locator(id).evaluate((a: HTMLAnchorElement) => a.href);
 

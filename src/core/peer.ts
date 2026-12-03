@@ -38,7 +38,7 @@ export interface HostClaim {
 }
 
 /**
- * Which of two hosts keeps the talk. A slides screen beats a presenter view; then the one that
+ * Which of two hosts keeps the talk. A slides screen beats a console view; then the one that
  * has been connected longer (the one that just came back from a network drop gives way); then
  * the lower id. Both sides compute this from the same numbers, so they agree.
  */
@@ -232,7 +232,7 @@ export class Peer {
       const seq = ++this.localSeq;
       host.receive({ sid: this.options.sid, seq, to: host.session, ...message }, true);
       // The pointer is not part of the state the host sends out: pass it on as it is, so every
-      // other screen and presenter view shows it too.
+      // other screen and console view shows it too.
       if (message.type === "pointer") this.hooks.transmit(message, host.session);
       return seq;
     }

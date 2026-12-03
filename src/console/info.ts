@@ -1,4 +1,4 @@
-// The text of the presenter view's information pop-ups (the "i" beside Notes and Outline), for
+// The text of the console view's information pop-ups (the "i" beside Notes and Outline), for
 // someone who opens a deck and finds the pane empty. Adapted from the native app (Native §5.1,
 // §4.4). Written in the notes' own small Markdown.
 

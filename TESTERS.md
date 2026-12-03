@@ -2,7 +2,7 @@
 
 Thank you for trying Seminar. It is a PDF presenter that runs in the browser, at
 <https://seminar.show>. The quickest way in is the sample deck on the opening page,
-"A tour of Seminar", opened in **Presenter view**.
+"A tour of Seminar", opened in **Console view**.
 
 If something goes wrong, the most useful report says which browser and device you used, what you
 did, and what the line under the Seminar code said at the time.

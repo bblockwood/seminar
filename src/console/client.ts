@@ -1,4 +1,4 @@
-// How a presenter view reaches the talk. In the page that opened the talk it attaches to the
+// How a console view reaches the talk. In the page that opened the talk it attaches to the
 // Talk directly; in the second window of two-screen mode it goes through a local channel to the
 // window that did.
 import { parseMessage, randomSid } from "../core/protocol";
@@ -27,7 +27,7 @@ export interface ConsoleClient {
   close(): void;
 }
 
-/** The presenter view in the page that holds the talk. */
+/** The console view in the page that holds the talk. */
 export class TalkClient implements ConsoleClient {
   readonly kind = "talk";
   private readonly stop: () => void;

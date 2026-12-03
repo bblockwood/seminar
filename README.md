@@ -3,8 +3,8 @@
 Present a PDF slide deck from someone else's lectern computer, using only its browser.
 
 1. On your own computer, publish the deck: `npm run publish -- talk.pdf --code bunching --wait`.
-2. On the room's computer, open `https://seminar.show`, type the code, click **Audience view**.
-3. On your phone, tablet or laptop, open the same address, type the same code, and choose **Presenter view**: your notes, the next slide, a clock, and the controls. Open it on as many devices as you like.
+2. On the room's computer, open `https://seminar.show`, type the code, click **Projector view**.
+3. On your phone, tablet or laptop, open the same address, type the same code, and choose **Console view**: your notes, the next slide, a clock, and the controls. Open it on as many devices as you like.
 
 Every device that opens the same code is in the same talk, in any order. Open it on your laptop first and you are rehearsing; when the room's computer joins and shows the slides, it picks the talk up where it stands.
 
@@ -31,28 +31,28 @@ npm run revoke -- talk.pdf       # take a deck down
 ## Showing the slides
 
 - **Open a PDF from this device**, drop one on the page, or **load one from a web address** (the site it is on must allow other sites to load its files, as GitHub Pages does; once loaded, **Copy a link to these slides** gives a link, `seminar.show/#pdf=<address>`, that loads the same deck for whoever opens it). The talk is given a two-word code, shown under its first slide; a device that enters that code is sent the slides, encrypted, through the relay. A published talk opens by typing its code.
-- Then choose **Audience view**, **Presenter view**, or **Both views** (two screens). Where Both views can't be used, its button says why. In a browser that can't place windows itself (Safari, Firefox), each of the two windows opens with a note saying where it goes; the × or a click puts the note away. The Seminar code sits under the preview: in full where it was made, as dots with **Display code** where it was typed in or where the slides have been showing.
+- Then choose **Projector view**, **Console view**, or **Both views** (two screens). Where Both views can't be used, its button says why. In a browser that can't place windows itself (Safari, Firefox), each of the two windows opens with a note saying where it goes; the × or a click puts the note away. The Seminar code sits under the preview: in full where it was made, as dots with **Display code** where it was typed in or where the slides have been showing.
 - **Keys:** → Space Page Down next; ← Page Up previous; Shift+→/← next/previous frame; a number then Enter jumps to that frame; Delete goes back after a jump; B or `.` black; W white (to draw on); T pause the clock; C clear ink; Esc twice takes the slides off the screen and returns to the choice of views, one click from showing them again.
-- **Both views** (Chrome or Edge, displays set to extend): click it, allow window management the first time, and choose in the dialog which screen the audience sees. Slides go full screen there and the presenter view opens in a second window on the other screen, with **Swap displays** (Ctrl+D, or ⌘D on a Mac) at its bottom right, beside **Exit**.
+- **Both views** (Chrome or Edge, displays set to extend): click it, allow window management the first time, and choose in the dialog which screen the audience sees. Slides go full screen there and the console view opens in a second window on the other screen, with **Swap displays** (Ctrl+D, or ⌘D on a Mac) at its bottom right, beside **Exit**.
 - In Safari or Firefox, which can't place windows on screens, **Both views** opens the two windows and you drag the slides to the projector and click **Full screen** there. No Swap displays in that case.
 - If the slides drop out of full screen they stay in the window and keys still drive them; move the mouse for a **Full screen** button.
 - The code is hidden as you type it, in case the screen is already on the projector: anyone who reads it could drive the talk.
 - **Leave this talk** wipes the slides from this computer's memory and returns to the code screen; the talk goes on for your other devices. Do this (or close the window) when you are done on a shared computer. **End talk on every device**, on the page where a view is chosen, ends it on every device. Use a private window on a shared computer.
 - The computer showing the slides runs the talk, so its keyboard and clicker keep working if the network drops.
 
-## The presenter view
+## The console view
 
 One view for you, on whatever you have: your laptop or tablet on the lectern, your phone in your hand, or a second window on the computer showing the slides. Several can be open at once, and they all stay in step.
 
 - **It fits the screen.** A laptop or a tablet on its side gets the native app's arrangement: the current slide on the left with its tools directly under it, the next slide and notes on the right, and a status bar along the bottom with the frame, the clock and everything else. Drag the dividers to resize. A tablet upright stacks the panes; a phone gets a compact column; a phone held sideways shows just two very large buttons.
 - **Stepping:** arrow keys, Space, Page Up/Down or a clicker; click the slide with a mouse; swipe, or tap Next/Prev, on a touch screen.
 - **It fills the screen** when you choose it. Out of full screen, a **Full screen** button sits at the top. Esc twice goes back to the choice of views, as on the slides.
-- **No connection at all:** open the PDF at home, click **Download a packed copy**, and carry the `.seminar.html` file on a thumb drive. Opened in Chrome or Edge, it holds the app and the slides and asks nothing of the network. It shows the Audience view on that one computer: no presenter view, no other devices.
-- **One device, one screen:** the audience view takes the same keys (`?` lists them): Tab for the overview, L for the laser, D to draw, a number and Enter to jump. A click advances. The Menu button (the Seminar mark) that shows at the bottom left while the mouse moves, or two quick taps, bring up a bar with the tools, the clock and Exit.
+- **No connection at all:** open the PDF at home, click **Download a packed copy**, and carry the `.seminar.html` file on a thumb drive. Opened in Chrome or Edge, it holds the app and the slides and asks nothing of the network. It shows the Projector view on that one computer: no console view, no other devices.
+- **One device, one screen:** the projector view takes the same keys (`?` lists them): Tab for the overview, L for the laser, D to draw, a number and Enter to jump. A click advances. The Menu button (the Seminar mark) that shows at the bottom left while the mouse moves, or two quick taps, bring up a bar with the tools, the clock and Exit.
 - **Overview** (Tab) shows every frame, with search (Ctrl+F or Cmd+F). Picking one jumps there at once; **Back** returns. The frame the talk is in shows the build on screen and lists its builds, each a click away; **Builds** shows every build as its own thumbnail.
 - **Outline**, beside Notes, lists the PDF's sections with the one you are in lit; click one to jump. The **i** beside each says where notes and outlines come from.
 - **Pointer:** press and hold on the slide, then drag. With a mouse, **Laser** (L) points wherever the mouse goes.
-- **Draw** (D) writes on the slide in three colours, or on a whiteboard (**Board**). A pen always draws, without turning Draw on. Everyone's ink shows on every presenter view.
+- **Draw** (D) writes on the slide in three colours, or on a whiteboard (**Board**). A pen always draws, without turning Draw on. Everyone's ink shows on every console view.
 - **Back** appears under the slide after a jump and says where it goes: "← 8.2" is frame 8, build 2. Backspace, or Ctrl+[ (⌘[ on a Mac); Ctrl+] or ⌘] goes forward again.
 - **Click the clock** to pause or reset it, and to choose between time elapsed and time left. For time left, type the talk's length and press Set (or Enter), or tap one of the preset lengths; nothing changes while you type.
 - **?** shows the keyboard shortcuts.
@@ -60,7 +60,7 @@ One view for you, on whatever you have: your laptop or tablet on the lectern, yo
 - **Tap the status line** ("Slides showing · 2 devices") for the Seminar code, where other devices join, and connection diagnostics. **Exit**, beside it, goes back to the page where a view is chosen; **Leave this talk** and **End talk on every device** are there.
 - **Slides on an iPad or phone** (say, mirrored to a projector) are run by touch: tap to advance, swipe either way, tap a link to follow it. Two quick taps bring up a bar along the bottom with the frame, the clock, the connection and **Exit**; it goes away after ten seconds or on a tap elsewhere.
 - **On an iPad or phone, add the page to the Home Screen** (Share → Add to Home Screen) to have it fill the screen. Safari's own full screen is not used there: it closes on any downward swipe.
-- **Rehearse** by opening the talk in the presenter view with no screen showing slides; other devices can join. The top line says "No slides screen yet". The clock starts with the first slide change.
+- **Rehearse** by opening the talk in the console view with no screen showing slides; other devices can join. The top line says "No slides screen yet". The clock starts with the first slide change.
 - **Exit** (or Esc twice) returns to the choice of views without leaving the talk, to put the slides on this device's screen or its second screen.
 - Tick **Remember on this device** to reopen a talk with one tap. Do that only on your own devices.
 
@@ -84,8 +84,8 @@ Checked at run time; missing features degrade rather than fail. "Tested" means a
 | Full screen from Start | Tested | Expected | Expected | n/a |
 | A stray Esc cannot leave full screen (keyboard lock) | Tested | No: one Esc leaves full screen; the talk continues and the next key press re-enters | No: same | n/a |
 | Screen stays awake (wake lock) | Tested | Expected | Expected | Tested on the remote |
-| Two-screen mode, Swap displays, drawing from the presenter window | Tested on a Mac with a second display | No (no Window Management API): one screen only | No: one screen only | n/a |
-| Presenter view on another device | Tested at phone, tablet and laptop sizes | Expected | Expected | Earlier version tested on Ben's phone |
+| Two-screen mode, Swap displays, drawing from the console window | Tested on a Mac with a second display | No (no Window Management API): one screen only | No: one screen only | n/a |
+| Console view on another device | Tested at phone, tablet and laptop sizes | Expected | Expected | Earlier version tested on Ben's phone |
 | Draw from phone or tablet | Tested with a mouse | Expected | Expected | Tested with a finger on Ben's phone; not yet with a Pencil |
 | Works offline after first use | Tested | Expected | Expected | Expected |
 
@@ -107,8 +107,8 @@ Node 22.18 or newer. The tools are TypeScript run directly by Node and share the
 
 ```
 src/core/      logic with no DOM: frames, session, links, keys, crypto, protocol, notes, ink, search
-src/room/      entry screen and audience view (the room's computer)
-src/console/   the presenter view, on any device
+src/room/      entry screen and projector view (the room's computer)
+src/console/   the console view, on any device
 src/shared/    PDF.js adapter, render cache, relay client
 src/sw/        service worker
 relay/         Cloudflare Worker and Durable Object

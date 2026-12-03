@@ -1,5 +1,5 @@
 // Draws ink strokes as vectors (Native §8): the same strokes look the same on the projector,
-// the presenter view and the phone, because positions and widths are relative to the slide.
+// the console view and the phone, because positions and widths are relative to the slide.
 import { INK_COLORS } from "../core/ink";
 import type { Stroke } from "../core/ink";
 

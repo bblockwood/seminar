@@ -36,7 +36,7 @@ export interface PresentationOptions {
    * projector: the Full screen button then stays in view until it has been used once.
    */
   readonly setup?: boolean;
-  /** A packed copy: one screen and no presenter view, so no clock is shown or kept (Ben, 2026-11-28). */
+  /** A packed copy: one screen and no console view, so no clock is shown or kept (Ben, 2026-11-28). */
   readonly packed?: boolean;
   /** Esc twice: the slides are off this screen, but the device is still in the talk, choosing a view. */
   readonly onStopped: () => void;
@@ -60,7 +60,7 @@ export class Presentation {
   private heardAt = 0;
 
   // With one device and one screen, the slides are run from here (Ben, 2026-11-27): the
-  // presenter view's keys and tools work on the slides themselves. Nothing below is on screen
+  // console view's keys and tools work on the slides themselves. Nothing below is on screen
   // unless the presenter asks for it.
   /** The tool was chosen on the bar by touch, so the bar stays up to turn it off again. */
   private barPinned = false;
@@ -117,7 +117,7 @@ export class Presentation {
     this.view.onLink = (page, index) => this.dispatch({ name: "followLink", page, index }, performance.now());
     // A touch screen showing the slides (an iPad mirrored to the projector) runs the talk by
     // touch: tap or swipe to step. With no Esc key, two quick taps bring up a bar like the
-    // presenter view's status bar, with Exit; a tap anywhere else puts it away again.
+    // console view's status bar, with Exit; a tap anywhere else puts it away again.
     this.view.onStep = (name) => this.dispatch({ name }, performance.now());
     this.view.onDoubleTap = () => this.showBar(this.bar.hidden !== false);
     this.view.intercept = () => {
@@ -350,7 +350,7 @@ export class Presentation {
     };
     set("aud-where", frame ? `Frame ${frame.label} / ${frames.frameCount}${builds > 1 ? `   Build ${frames.buildIndex(state.committedPage) + 1}/${builds}` : ""}` : "");
 
-    // The tools, lit as in the presenter view.
+    // The tools, lit as in the console view.
     const tool = this.view.tool;
     const kind = state.audienceMode.kind;
     const lit = (cls: string, on: boolean): void => void this.bar.querySelector(`.${cls}`)?.classList.toggle("on", on);
@@ -598,7 +598,7 @@ export class Presentation {
     if (navigate) this.options.onEnded();
   }
 
-  /** This screen's own numbers, for presenter views only; none of it is ever shown to the audience. */
+  /** This screen's own numbers, for console views only; none of it is ever shown to the audience. */
   private status(): { draw: { count: number; medianMs: number | null; lastMs: number | null; maxMs: number | null }; cacheMisses: number } {
     const draws = performance.getEntriesByName("seminar:input-to-draw").map((e) => e.duration);
     const sorted = [...draws].sort((a, b) => a - b);
@@ -639,7 +639,7 @@ export class Presentation {
       if (!ev.repeat) this.onSwapKey();
       return;
     }
-    // The presenter view's own keys, on the slides (Ben, 2026-11-27).
+    // The console view's own keys, on the slides (Ben, 2026-11-27).
     if (!ev.ctrlKey && !ev.altKey && !ev.metaKey) {
       const typing = this.keys.typedDigits !== "";
       if (this.help) {

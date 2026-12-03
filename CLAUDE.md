@@ -16,13 +16,15 @@ Ben is an experienced LaTeX/Beamer user who works mostly in the terminal, often 
 ```
 src/core/      DOM-free logic: frames, notes merge, links, history, commands, crypto, protocol
 src/room/      the one page: open a talk, choose a view; the slides (audience) view
-src/console/   the presenter view, on any device or in the second window
+src/console/   the console view, on any device or in the second window
 src/shared/    rendering, relay client, UI bits
 relay/         Cloudflare Worker + Durable Object (own package.json, wrangler.toml)
 tools/         publish, codes, revoke CLIs (TypeScript run directly by Node ≥ 22.18)
 fixtures/      test decks (see SPEC §11)
 docs/          native-spec.md, decisions.md, progress.md, spikes/
 ```
+
+**Names.** The app calls its two views **Projector view** (the slides) and **Console view** (notes, controls); Ben renamed them on 2026-12-02. The code still says `audience` and `presenter` for them (file names, ids, the protocol's `view`), and that stays.
 
 ## Commands
 
@@ -43,7 +45,7 @@ docs/          native-spec.md, decisions.md, progress.md, spikes/
 - **No CDNs, analytics, or third-party requests at runtime.** Self-host PDF.js assets. One exception: a PDF is fetched from a web address the person gives, typed in or carried by a `#pdf=` link (`src/shared/fetch-pdf.ts`; `docs/decisions.md`, 2026-12-02).
 - **Never** log, print (except the publish tool's stdout), commit, or store Seminar codes or decrypted deck contents. Only `~/.config/seminar/codes.json` holds codes. One exception, off unless the presenter ticks "Keep these slides if this page is reloaded": the slides and code of a talk opened from a file are then kept for that tab, encrypted (`src/shared/keep.ts`; `docs/decisions.md`, 2026-11-30).
 - **Never** write decrypted data to any storage on the room PC. (The tick-box above stores an encrypted copy only.)
-- **The audience view never shows** status, errors, toasts, or the cursor beyond the idle timeout. The only exceptions are things Ben asked for, and each appears only when the presenter asks for it (see `docs/decisions.md`, 2026-11-27): the Full screen button on windowed slides while the mouse moves; the Menu button while the mouse moves, and the bar that it or two quick taps bring up; and the overview (Tab), the shortcut card (?) and the "Go to frame" number while it is typed. After Both views in a browser that can't place windows, the slides window also opens with a note saying where to drag it, until it is put away or the window goes full screen (2026-11-30).
+- **The projector view never shows** status, errors, toasts, or the cursor beyond the idle timeout. The only exceptions are things Ben asked for, and each appears only when the presenter asks for it (see `docs/decisions.md`, 2026-11-27): the Full screen button on windowed slides while the mouse moves; the Menu button while the mouse moves, and the bar that it or two quick taps bring up; and the overview (Tab), the shortcut card (?) and the "Go to frame" number while it is typed. After Both views in a browser that can't place windows, the slides window also opens with a note saying where to drag it, until it is put away or the window goes full screen (2026-11-30).
 - Crypto uses WebCrypto only, with identical code paths in Node and the browser, and must pass the shared test vectors.
 - TypeScript strict mode, no `any` in `src/core/`.
 

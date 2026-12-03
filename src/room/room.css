@@ -115,7 +115,7 @@ kbd {
   display: none;
 }
 
-/* Audience view: slides only. Nothing else is ever drawn here. */
+/* Projector view: slides only. Nothing else is ever drawn here. */
 .audience {
   position: fixed;
   inset: 0;
@@ -215,7 +215,7 @@ kbd {
   touch-action: none;
 }
 
-/* The bar two quick taps bring up on a touch screen showing the slides: the presenter view's
+/* The bar two quick taps bring up on a touch screen showing the slides: the console view's
    status bar, without its menus. It goes away by itself. */
 .aud-bar {
   position: absolute;
@@ -333,7 +333,7 @@ kbd {
   color: var(--muted);
 }
 
-/* The slides run from the slides themselves (one device, one screen): the presenter view's
+/* The slides run from the slides themselves (one device, one screen): the console view's
    tools, on the bar; its overview and shortcut card, laid over the slides when asked for. */
 .aud-status {
   display: grid;

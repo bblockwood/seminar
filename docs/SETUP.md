@@ -63,7 +63,7 @@ Do this once, about 30 minutes total. Fable handles everything else. Dashboard m
 
 1. `npm run publish -- talk.pdf --wait`, which keeps the same code on republish.
 2. On your phone, open the remote and tap the talk. This also caches the slides on the phone.
-3. Do a dry run on your laptop: open `seminar.show`, enter the code, choose **Presenter view**, and advance from the phone.
+3. Do a dry run on your laptop: open `seminar.show`, enter the code, choose **Console view**, and advance from the phone.
 4. Pack:
    - A USB clicker.
    - The PDF on a USB stick.

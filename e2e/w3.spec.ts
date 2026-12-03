@@ -5,7 +5,7 @@ import type { Browser, Page } from "@playwright/test";
 import { buildDeck } from "../tools/lib/build.ts";
 import type { BuiltDeck } from "../tools/lib/build.ts";
 
-// A room PC page and presenter views on other "devices" (pages at phone, tablet and laptop
+// A room PC page and console views on other "devices" (pages at phone, tablet and laptop
 // sizes), joined by code through the local relay (wrangler dev) with real encryption.
 const CODE = "e2e-remote-code";
 const DECKS = path.resolve(".e2e/d");
@@ -75,7 +75,7 @@ async function openRoom(browser: Browser, start = false): Promise<Page> {
 const PHONE = { width: 390, height: 844 };
 const LAPTOP = { width: 1280, height: 800 };
 
-/** A presenter view on another device, joined by code. */
+/** A console view on another device, joined by code. */
 async function openView(browser: Browser, viewport = PHONE, remember = false): Promise<Page> {
   const context = await browser.newContext({ viewport, deviceScaleFactor: viewport.width < 700 ? 2 : 1 });
   const view = await context.newPage();
@@ -268,7 +268,7 @@ test("a phone drives the room PC: steps, notes, clock, slide grid, back, black, 
   await expect(phone.locator("#devices .device")).toHaveCount(2);
   await expect(phone.locator("#devices .device").first()).toHaveText(/: showing the slides · runs the talk$/);
   await expect(phone.locator("#devices .device").first()).toHaveClass(/ok/);
-  await expect(phone.locator("#devices .device").nth(1)).toHaveText(/: presenter view/);
+  await expect(phone.locator("#devices .device").nth(1)).toHaveText(/: console view/);
   for (const id of ["end-talk", "leave", "change-view", "keys-show"]) await expect(phone.locator(`#${id}`)).toHaveCount(0);
   await phone.locator("#more-close").click();
 
@@ -292,7 +292,7 @@ test("a phone drives the room PC: steps, notes, clock, slide grid, back, black, 
   await room.close();
 });
 
-test("a laptop joined by code gets the full presenter view and drives the room PC", async ({ browser }) => {
+test("a laptop joined by code gets the full console view and drives the room PC", async ({ browser }) => {
   const room = await openRoom(browser, true);
   const laptop = await openView(browser, LAPTOP);
   const errors: string[] = [];
@@ -517,7 +517,7 @@ test("a laptop joined by code gets the full presenter view and drives the room P
   expect(exitBox.x).toBeGreaterThan(1280 * 0.7);
   expect(exitBox.y).toBeGreaterThan(800 - 90);
 
-  // The presenter view went full screen with the click that chose it. Out of full screen, a
+  // The console view went full screen with the click that chose it. Out of full screen, a
   // button at the top offers the way back.
   expect(await laptop.evaluate(() => document.fullscreenElement?.id)).toBe("console");
   await expect(laptop.locator("#fs")).toBeHidden();
@@ -541,7 +541,7 @@ test("a laptop joined by code gets the full presenter view and drives the room P
   await room.close();
 });
 
-test("several presenter views at once: each drives, all stay in step, and ink reaches every one", async ({ browser }) => {
+test("several console views at once: each drives, all stay in step, and ink reaches every one", async ({ browser }) => {
   const room = await openRoom(browser, true);
   const laptop = await openView(browser, LAPTOP);
   const phone = await openView(browser, PHONE);
@@ -750,7 +750,7 @@ test("slides shown on a touch screen are run by touch: tap, swipe either way, li
     await expect.poll(() => roomPage(pad)).toBe(link.to);
   }
   expect(link).not.toBeNull();
-  // A finger held still does nothing. Two quick taps bring up a bar like the presenter view's,
+  // A finger held still does nothing. Two quick taps bring up a bar like the console view's,
   // without stepping; a tap elsewhere puts it away, also without stepping.
   const here = await roomPage(pad);
   await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: at(600, 300) });
@@ -792,7 +792,7 @@ test("slides shown on a touch screen are run by touch: tap, swipe either way, li
   await context.close();
 });
 
-test("one device, one screen: the slides are run from the slides, with the presenter view's keys and tools", async ({ browser }) => {
+test("one device, one screen: the slides are run from the slides, with the console view's keys and tools", async ({ browser }) => {
   const page = await browser.newPage({ viewport: LAPTOP });
   await page.goto("./");
   await page.locator("#file").setInputFiles("fixtures/pdfpc-notes.pdf");
@@ -852,7 +852,7 @@ test("one device, one screen: the slides are run from the slides, with the prese
   await expect.poll(() => roomHook(page, (h) => h.inkShown())).toBe(1);
   expect(await roomPage(page)).toBe(2);
   // While the mouse moves, a small Menu button shows at the bottom left; it brings up the bar:
-  // tools lit as in the presenter view, Forward after the jump.
+  // tools lit as in the console view, Forward after the jump.
   await page.mouse.move(640, 500);
   await expect(page.locator(".aud-menu")).toBeVisible();
   await page.locator(".aud-menu").click();
@@ -907,12 +907,12 @@ test("one device, one screen: the slides are run from the slides, with the prese
   await page.close();
 });
 
-test("a laser moved on one device shows on every presenter view's current slide", async ({ browser }) => {
+test("a laser moved on one device shows on every console view's current slide", async ({ browser }) => {
   const room = await openRoom(browser, true);
   const phone = await openView(browser);
   const laptop = await openView(browser, LAPTOP);
   await expect(laptop.locator("#link")).toContainText("Slides showing");
-  // From the slides screen itself (L, then the mouse): both presenter views show the dot.
+  // From the slides screen itself (L, then the mouse): both console views show the dot.
   await room.keyboard.press("l");
   await room.mouse.move(500, 300);
   await room.mouse.move(540, 330);
@@ -921,7 +921,7 @@ test("a laser moved on one device shows on every presenter view's current slide"
   await room.keyboard.press("l");
   await expect.poll(() => viewHook(phone, (h) => h.dot())).toBe(false);
   await expect.poll(() => viewHook(laptop, (h) => h.dot())).toBe(false);
-  // From one presenter view: the slides and the other presenter view show it.
+  // From one console view: the slides and the other console view show it.
   await laptop.keyboard.press("l");
   const box = (await laptop.locator("#current").boundingBox())!;
   await laptop.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
@@ -1022,7 +1022,7 @@ test("the layout follows the window: phone, tablet upright, tablet on its side, 
 });
 
 test("a talk nobody shows slides for is a rehearsal: devices join it, and a slides screen picks it up where it stands", async ({ browser }) => {
-  // A laptop opens the talk first and takes the presenter view: the talk runs there.
+  // A laptop opens the talk first and takes the console view: the talk runs there.
   const laptop = await openView(browser, LAPTOP);
   await expect(laptop.locator("#link")).toHaveText("No slides screen yet");
   expect(await viewHook(laptop, (h) => h.hosting())).toBe(true);
@@ -1271,7 +1271,7 @@ test("only ciphertext crosses the relay", async ({ browser }) => {
   await room.close();
 });
 
-test("a presenter view recovers by itself when the connection drops, and resyncs", async ({ browser }) => {
+test("a console view recovers by itself when the connection drops, and resyncs", async ({ browser }) => {
   const room = await openRoom(browser, true);
   const phone = await openView(browser);
   await expect(phone.locator("#link")).toContainText("Slides showing");
@@ -1345,7 +1345,7 @@ test("the room PC keeps presenting when the relay is unreachable", async ({ brow
   await context.close();
 });
 
-test("a link opens the presenter view; a newer publish on the room PC offers a reload", async ({ browser }) => {
+test("a link opens the console view; a newer publish on the room PC offers a reload", async ({ browser }) => {
   const context = await browser.newContext({ viewport: PHONE });
   const phone = await context.newPage();
   await phone.goto(`./#c=${CODE}`);

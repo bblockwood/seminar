@@ -19,13 +19,13 @@ export interface HostDeck {
 export interface HostHooks {
   /** Wall-clock milliseconds. */
   now(): number;
-  /** Deliver a message to every presenter view, over whatever connections exist. */
+  /** Deliver a message to every console view, over whatever connections exist. */
   send(message: Message): void;
   /** The state changed: draw it. `inputTime` is when the causing input arrived, for timing. */
   applied(state: SessionState, inputTime: number | undefined): void;
   /** The laser pointer moved. `from` is the sender id of the view that moved it. */
   pointer(x: number, y: number, visible: boolean, from: string): void;
-  /** A presenter view asked to end the talk. */
+  /** A console view asked to end the talk. */
   end(): void;
   /** Status that only the caller knows: relay connection, draw timings. */
   status(): Omit<RoomInfo, "devices" | "views" | "audiences">;
@@ -64,7 +64,7 @@ const DEVICE_TIMEOUT_MS = 10_000;
 const APPEND_CHUNK = 256;
 
 export class SessionHost {
-  /** Random per talk; presenter views must quote it, so old recorded frames can't be replayed. */
+  /** Random per talk; console views must quote it, so old recorded frames can't be replayed. */
   readonly session = randomSid();
   private current: SessionState;
   private readonly devices = new Map<string, { device: string; view: View | undefined; at: number }>();
@@ -95,12 +95,12 @@ export class SessionHost {
   }
 
   /**
-   * Applies a command. `origin` is the sender id of the presenter view it came from (absent for
+   * Applies a command. `origin` is the sender id of the console view it came from (absent for
    * the room PC's own keyboard and mouse); `ack` names its message so the sender can time it.
    */
   dispatch(requested: Command, inputTime?: number, origin?: string, ack?: Ack): void {
     const previous = this.current;
-    // "Freeze" means freeze what the audience sees now. A presenter view names the page it last
+    // "Freeze" means freeze what the audience sees now. A console view names the page it last
     // heard about, which lags by a round trip, so the page is always taken from here.
     const command: Command =
       requested.name === "setAudienceMode" && requested.mode.kind === "frozen"
@@ -115,7 +115,7 @@ export class SessionHost {
     this.current = next;
     this.hooks.applied(next, inputTime);
     this.relayInk(command, previous, next, layer, origin ?? this.session);
-    // Points streaming into a stroke change nothing a presenter view needs a `state` for.
+    // Points streaming into a stroke change nothing a console view needs a `state` for.
     const onlyPoints =
       command.name === "inkAppend" && next.ink.page.length === previous.ink.page.length && next.ink.board.length === previous.ink.board.length;
     if (!onlyPoints || ack) this.broadcast(ack);
@@ -197,7 +197,7 @@ export class SessionHost {
     });
   }
 
-  /** Tells the other presenter views about ink the host just applied. */
+  /** Tells the other console views about ink the host just applied. */
   private relayInk(command: Command, previous: SessionState, next: SessionState, layer: InkLayer, from: string): void {
     let op: StrokeOp | null = null;
     switch (command.name) {

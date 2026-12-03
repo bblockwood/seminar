@@ -1,4 +1,4 @@
-// The presenter view (SPEC §7, Native §6.2–6.4): the one screen the presenter looks at, on a
+// The console view (SPEC §7, Native §6.2–6.4): the one screen the presenter looks at, on a
 // phone, tablet or laptop, or in the second window of two-screen mode. It renders the deck
 // itself and exchanges small messages with whichever device runs the talk, which may be this
 // one (see client.ts and core/peer.ts). It shows what the host last reported, never what it
@@ -260,7 +260,7 @@ export class PresenterConsole {
         } else this.current.setDot(null);
         break;
       case "pong":
-        // Every presenter view hears every pong; only the answer to our own ping is a measurement.
+        // Every console view hears every pong; only the answer to our own ping is a measurement.
         if (this.pings.delete(envelope.body.t)) {
           this.roomSeenAt = now;
           this.rtts = [...this.rtts, now - envelope.body.t].slice(-30);
@@ -317,7 +317,7 @@ export class PresenterConsole {
 
   /**
    * The room PC decides whether a Beamer notes-split deck is cropped (its entry screen can turn
-   * the crop off), so every presenter view follows what it reports.
+   * the crop off), so every console view follows what it reports.
    */
   private followSplit(reported: string | null): void {
     const split = parseSplit(reported);
@@ -819,7 +819,7 @@ export class PresenterConsole {
 
   // ---------------------------------------------------------------- full screen
 
-  /** The presenter view fills the screen when the browser allows; otherwise a button at the top offers it. */
+  /** The console view fills the screen when the browser allows; otherwise a button at the top offers it. */
   private get canFullscreen(): boolean {
     return this.options.fullscreen !== false && document.fullscreenEnabled && !APPLE_TOUCH;
   }
@@ -991,11 +991,11 @@ export class PresenterConsole {
     const self = this.client.hosting ? 0 : names.filter((n) => n === mine).length === 1 ? names.indexOf(mine) : -1;
     const lines = names.map((name, i) => {
       const view = room?.views[i] ?? "";
-      const what = view === "audience" ? "showing the slides" : view === "presenter" ? "presenter view" : "choosing a view";
+      const what = view === "audience" ? "showing the slides" : view === "presenter" ? "console view" : "choosing a view";
       const notes = [what, i === 0 ? "runs the talk" : "", i === self ? "this device" : ""].filter((x) => x !== "").join(" · ");
       return { cls: !this.live ? "wait" : view === "" ? "wait" : "ok", text: `${name || "device"}: ${notes}` };
     });
-    if (this.client.kind === "local") lines.push({ cls: this.live ? "ok" : "wait", text: "This window: presenter view on the same computer" });
+    if (this.client.kind === "local") lines.push({ cls: this.live ? "ok" : "wait", text: "This window: console view on the same computer" });
     if (!this.live) lines.unshift({ cls: "bad", text: this.view ? "Not connected to the talk: reconnecting…" : "Joining the talk…" });
     else if (room?.relay === "none") lines.push({ cls: "off", text: "No other device can join: this build has no relay" });
     else if (room && room.relay !== "connected") lines.push({ cls: "bad", text: "The device running the talk is offline: no other device can join right now" });

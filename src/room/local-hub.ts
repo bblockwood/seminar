@@ -1,4 +1,4 @@
-// The slides window's side of two-screen mode: opens the presenter view in a second window on
+// The slides window's side of two-screen mode: opens the console view in a second window on
 // the other screen, hands it the deck, and carries the talk's messages to and from it. If the
 // window can't be opened or is closed, the talk simply continues without it.
 import { parseMessage } from "../core/protocol";
@@ -69,7 +69,7 @@ export class LocalHub {
       this.post({ k: "msg", sid: envelope.sid, seq: envelope.seq, type: envelope.type, body: envelope.body }),
     );
     this.watch = window.setInterval(() => {
-      if (popup.closed) this.close(); // the user closed it: carry on with the audience view alone
+      if (popup.closed) this.close(); // the user closed it: carry on with the projector view alone
     }, 1000);
     return true;
   }

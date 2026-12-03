@@ -1,11 +1,11 @@
-// The channel between the audience window and a presenter view in a second window on the same
+// The channel between the audience window and a console view in a second window on the same
 // computer (two-screen mode, SPEC §5.2). It carries the same messages the relay does, unencrypted
 // because they never leave the machine, plus the handover of the decrypted deck. The channel's
 // name is random per talk and travels in the presenter window's URL hash.
 import type { NoteOverride } from "../core/payload";
 import type { NotesSplit } from "../core/split";
 
-/** Everything a presenter view needs to render the deck and its notes by itself. */
+/** Everything a console view needs to render the deck and its notes by itself. */
 export interface PresenterDeck {
   /** The decrypted PDF. In memory only; structured-cloned to the presenter window. */
   pdf: ArrayBuffer;

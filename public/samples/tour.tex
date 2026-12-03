@@ -65,13 +65,13 @@
 
 \begin{frame}
   \titlepage
-  \pdfpcnote{Welcome. These are speaker notes: only the presenter view shows them, never the audience.\\\\Press the right arrow, or click the slide, to go on.}
+  \pdfpcnote{Welcome. These are speaker notes: only the console view shows them, never the audience.\\\\Press the right arrow, or click the slide, to go on.}
 \end{frame}
 
 \begin{frame}{The core idea}
   \begin{itemize}
     \item \textbf{A full-featured PDF presenter.} Fast, with working in-PDF links and keyboard shortcuts for quick navigation.
-    \item<2-> \textbf{A presenter view for the speaker,} as in PowerPoint or Keynote: notes, timer, outline, annotation tools.
+    \item<2-> \textbf{A console view for the speaker,} as in PowerPoint or Keynote: notes, timer, outline, annotation tools.
       \begin{itemize}
         \item on a second screen of the same computer, or
         \item on a different device (laptop, tablet, phone), which is then a remote control too
@@ -79,7 +79,7 @@
     \item<3-> \textbf{Entirely in the browser.} Nothing to install; it works on any computer with web access.
   \end{itemize}
   \only<1>{\pdfpcnote{Slides are drawn ahead of time, so the next one appears at once.\\\\Any PDF works: Beamer, or a PowerPoint or Keynote export.}}
-  \only<2>{\pdfpcnote{You are probably reading this in the presenter view. The audience view shows the slide and nothing else.}}
+  \only<2>{\pdfpcnote{You are probably reading this in the console view. The projector view shows the slide and nothing else.}}
   \only<3>{\pdfpcnote{That matters most on a seminar room's computer, where you can't install anything: it only needs a browser.}}
 \end{frame}
 
@@ -97,17 +97,17 @@
     \item<2-> On any other device, go to \site{} and \textbf{enter the code.}
     \item<3-> Each device chooses what it shows:
       \begin{itemize}
-        \item \textbf{Audience view:} the slides, full screen
-        \item \textbf{Presenter view:} notes, controls, timer
+        \item \textbf{Projector view:} the slides, full screen
+        \item \textbf{Console view:} notes, controls, timer
       \end{itemize}
-    \item<4-> \textbf{Every device stays in step.} Advance on one, and all the others advance.
+    \item<4-> \textbf{Every device stays in sync.} Advance on one, and all the others advance.
   \end{enumerate}
-  \only<1>{\pdfpcnote{The code is shown on the page where the view is chosen, and under the connection button in the presenter view. It is never shown on the slides.}}
+  \only<1>{\pdfpcnote{The code is shown on the page where the view is chosen, and under the connection button in the console view. It is never shown on the slides.}}
   \only<2-3>{\pdfpcnote{Any number of devices can join, and each can change its view at any time: Esc twice returns to the page where the view is chosen.}}
   \only<4>{\pdfpcnote{The laser pointer, drawings, black and white screens and the clock are shared in the same way.\\\\If the network drops, the computer showing the slides keeps working by its own keyboard or clicker.}}
 \end{frame}
 
-\begin{frame}{Audience view: the slides, full screen}
+\begin{frame}{Projector view: the slides, full screen}
   \begin{columns}[c]
     \begin{column}{0.62\textwidth}
       \shot{\textwidth}{audience}
@@ -123,7 +123,7 @@
   \pdfpcnote{The picture shows the bar that the Seminar mark at the bottom left brings up: overview, laser, draw, black and white screens, the clock and Exit. It hides itself again.\\\\With one computer and one screen, this view is all you need.}
 \end{frame}
 
-\begin{frame}{Presenter view: notes, next slide, clock}
+\begin{frame}{Console view: notes, next slide, clock}
   \begin{columns}[c]
     \begin{column}{0.62\textwidth}
       \shot{\textwidth}{presenter}
@@ -144,23 +144,23 @@
     \begin{column}{0.4\textwidth}
       \centering
       \begin{tikzpicture}[node distance=0.75cm and 0.5cm]
-        \node[dev] (pc) {Room computer\\\textbf{Audience view}};
-        \node[dev, below=of pc] (ipad) {Your iPad\\\textbf{Presenter view}};
+        \node[dev] (pc) {Room computer\\\textbf{Projector view}};
+        \node[dev, below=of pc] (ipad) {Your iPad\\\textbf{Console view}};
         \uncover<2->{\node[dev, below=of ipad, draw=warm] (phone) {Your phone,\\as a remote};}
-        \draw[both] (ipad) -- node[right, font=\scriptsize, seminar] {in step} (pc);
+        \draw[both] (ipad) -- node[right, font=\scriptsize, seminar] {in sync} (pc);
         \uncover<2->{\draw[both, warm] (phone) -- (ipad);}
       \end{tikzpicture}
     \end{column}
     \begin{column}{0.58\textwidth}
       \begin{itemize}
-        \item \textbf{Beforehand:} open your talk on the iPad and choose Presenter view.
-        \item \textbf{In the room:} stand the iPad facing you. On the room's computer open \site, enter the code, choose Audience view.
+        \item \textbf{Beforehand:} open your talk on the iPad and choose Console view.
+        \item \textbf{In the room:} stand the iPad facing you. On the room's computer open \site, enter the code, choose Projector view.
         \item<2-> \textbf{Advance} with a clicker plugged into either one, or join on your phone and use that.
       \end{itemize}
     \end{column}
   \end{columns}
   \only<1>{\pdfpcnote{Nothing is installed or left behind on the room's computer. A private window there forgets the code as well.}}
-  \only<2>{\pdfpcnote{A clicker sends arrow keys, so it works on whichever device it is plugged into.\\\\The phone joins with the same code and shows the presenter view: Prev, Next and your notes.}}
+  \only<2>{\pdfpcnote{A clicker sends arrow keys, so it works on whichever device it is plugged into.\\\\The phone joins with the same code and shows the console view: Prev, Next and your notes.}}
 \end{frame}
 
 \begin{frame}{Case 2: two displays on the room's computer}
@@ -168,9 +168,9 @@
     \begin{column}{0.4\textwidth}
       \centering
       \begin{tikzpicture}[node distance=0.75cm and 0.5cm]
-        \node[dev] (proj) {Projector\\\textbf{Audience view}};
+        \node[dev] (proj) {Projector\\\textbf{Projector view}};
         \node[dev, below=of proj] (pc) {Room computer};
-        \node[dev, below=of pc] (mon) {Its own screen\\\textbf{Presenter view}};
+        \node[dev, below=of pc] (mon) {Its own screen\\\textbf{Console view}};
         \draw[flow] (pc) -- (proj);
         \draw[flow] (pc) -- (mon);
         \uncover<2->{\draw[both, warm] (proj.east) to[bend left=50] node[right, font=\scriptsize, warm] {swap} (mon.east);}
@@ -180,13 +180,13 @@
       \begin{itemize}
         \item Bring the PDF on a USB drive, or download it there.
         \item Open \site{} and load the slides.
-        \item Click \textbf{Both views:} the slides go to one display and the presenter view to the other.
+        \item Click \textbf{Both views:} the slides go to one display and the console view to the other.
         \item<2-> Wrong way round? Click \textbf{Swap displays.}
       \end{itemize}
     \end{column}
   \end{columns}
   \only<1>{\pdfpcnote{The displays must extend the desktop. Mirrored displays look like one screen to the browser.\\\\Chrome and Edge ask once for permission to place windows on the screens.}}
-  \only<2>{\pdfpcnote{Swap displays is at the top of the presenter view.}}
+  \only<2>{\pdfpcnote{Swap displays is at the top of the console view.}}
 \end{frame}
 
 \begin{frame}{Case 3: no computer, phone to projector}
@@ -195,16 +195,16 @@
       \centering
       \begin{tikzpicture}[node distance=0.75cm and 0.5cm]
         \node[dev] (proj) {Projector};
-        \node[dev, below=of proj] (phone) {Your phone\\\textbf{Audience view}};
-        \node[dev, below=of phone] (ipad) {Your iPad\\\textbf{Presenter view}};
+        \node[dev, below=of proj] (phone) {Your phone\\\textbf{Projector view}};
+        \node[dev, below=of phone] (ipad) {Your iPad\\\textbf{Console view}};
         \draw[flow, warm] (phone) -- node[right, font=\scriptsize, warm] {USB-C or HDMI} (proj);
-        \draw[both] (ipad) -- node[right, font=\scriptsize, seminar] {in step} (phone);
+        \draw[both] (ipad) -- node[right, font=\scriptsize, seminar] {in sync} (phone);
       \end{tikzpicture}
     \end{column}
     \begin{column}{0.58\textwidth}
       \begin{itemize}
-        \item Open your talk on the iPad and choose Presenter view.
-        \item Join on your phone with the code and choose Audience view.
+        \item Open your talk on the iPad and choose Console view.
+        \item Join on your phone with the code and choose Projector view.
         \item Connect the phone to the projector with a USB-C or HDMI adapter.
       \end{itemize}
     \end{column}
@@ -221,11 +221,11 @@
       \begin{itemize}
         \item \textbf{Download a packed copy} saves one HTML file: Seminar with your slides inside.
         \item Put it on a thumb drive and open it in Chrome or Edge.
-        \item It needs no network, and shows the Audience view only, without a clock.
+        \item It needs no network, and shows the Projector view only, without a clock.
       \end{itemize}
     \end{column}
   \end{columns}
-  \pdfpcnote{The button is on the page where the view is chosen, after a PDF is opened from a file.\\\\A packed copy shows the Audience view on its one computer: no presenter view, and no other devices can join it. Every key and the Menu bar still work there.}
+  \pdfpcnote{The button is on the page where the view is chosen, after a PDF is opened from a file.\\\\A packed copy shows the Projector view on its one computer: no console view, and no other devices can join it. Every key and the Menu bar still work there.}
 \end{frame}
 
 \section{How it works}
@@ -249,7 +249,7 @@
   \end{itemize}
   \only<1>{\pdfpcnote{A TikZ picture that gains a piece with each build. The next-slide preview shows what the next key press adds.}}
   \only<2>{\pdfpcnote{Nothing leaves your device until another device joins with the code. Then the PDF is sent to it once, through the relay, and after that only small messages: frame 12, laser here, clock paused.}}
-  \only<3>{\pdfpcnote{The code is the key, so anyone who has the code can join the talk. When the talk ends, every device forgets the slides.\\\\The notes travel too, and never reach an audience view.}}
+  \only<3>{\pdfpcnote{The code is the key, so anyone who has the code can join the talk. When the talk ends, every device forgets the slides.\\\\The notes travel too, and never reach an projector view.}}
 \end{frame}
 
 \section{Designing slides}
@@ -316,7 +316,7 @@
     \item<5-> \textbf{Clock:} counts up, or down from a length you set.
     \item<6-> \textbf{Overview:} \key{Tab} shows every frame; click one to go there.
   \end{itemize}
-  \only<1-2>{\pdfpcnote{Each tool is a button in the presenter view and a key in either view.\\\\On the slides themselves, move the mouse and click the Seminar mark at the bottom left for the same tools.}}
+  \only<1-2>{\pdfpcnote{Each tool is a button in the console view and a key in either view.\\\\On the slides themselves, move the mouse and click the Seminar mark at the bottom left for the same tools.}}
   \only<3-4>{\pdfpcnote{What is written on the whiteboard is kept while you return to the slides, until it is cleared.}}
   \only<5-6>{\pdfpcnote{Click the clock to set a countdown. T pauses it.}}
 \end{frame}
@@ -326,7 +326,7 @@
     \item When a device joins, the \textbf{whole PDF} is sent to it and held in that browser's memory.
     \item<2-> The page says so, under the preview: \textbf{Slides loaded locally.}
     \item<3-> From then on the slides are drawn on that computer. If the network fails, its keyboard or a clicker plugged into it still runs the talk.
-    \item<4-> Other devices fall back into step by themselves when the connection returns.
+    \item<4-> Other devices fall back into sync by themselves when the connection returns.
   \end{itemize}
   \only<1-2>{\pdfpcnote{So load the talk on the room's computer before you start, and look for that line.\\\\Nothing is written to its disk: closing the tab, or End talk, forgets the slides.}}
   \only<3-4>{\pdfpcnote{Without a network a phone or tablet can't steer the room's computer, so know where its arrow keys are.\\\\For a room with no network at all, see Case 4, the packed copy.}}
@@ -368,7 +368,7 @@
 
   \medskip
   \uncover<3->{It then fills the whole screen, with no address bar or tabs.}
-  \only<1-2>{\pdfpcnote{On an iPhone, Share may be behind the ... button at the bottom of Safari.\\\\Safari on an iPhone or iPad has no full screen for a web page, so this is the way to give the slides or the presenter view the whole screen there.}}
+  \only<1-2>{\pdfpcnote{On an iPhone, Share may be behind the ... button at the bottom of Safari.\\\\Safari on an iPhone or iPad has no full screen for a web page, so this is the way to give the slides or the console view the whole screen there.}}
   \only<3>{\pdfpcnote{Worth doing once on each device you present from: the iPad for your notes, the phone as a remote or to feed a projector.\\\\It is still the web page: it needs the network to open a talk or join one.}}
 \end{frame}
 
@@ -396,7 +396,7 @@
 
   \smallskip
   \return{notes}{Back}
-  \pdfpcnote{The i beside Notes in the presenter view lists all of these.}
+  \pdfpcnote{The i beside Notes in the console view lists all of these.}
 \end{frame}
 
 \begin{frame}[label=backup-jump]{Backup: you jumped here}

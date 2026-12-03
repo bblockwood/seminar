@@ -64,7 +64,7 @@ export function saveNotesSize(px: number): void {
 
 const SPLITS_KEY = "seminar.splits";
 
-/** Where the presenter view's pane dividers were left, as fractions of the window. */
+/** Where the console view's pane dividers were left, as fractions of the window. */
 export function loadSplits(): { left: number; top: number } | null {
   try {
     const raw = JSON.parse(localStorage.getItem(SPLITS_KEY) ?? "null") as { left?: unknown; top?: unknown } | null;

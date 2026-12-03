@@ -1,5 +1,5 @@
 // A slide shown in a box: the phone's current and next slide, thumbnails, and later the
-// presenter view. Like the audience view it only ever draws finished pages.
+// console view. Like the projector view it only ever draws finished pages.
 import { release, RenderCache } from "./render-cache";
 import type { Deck } from "./deck";
 import { fitPage } from "../core/prefetch";

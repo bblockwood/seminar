@@ -1317,3 +1317,9 @@ Verification: build; 318 unit tests; 58 e2e tests.
 
 **Ben checklist**
 1. In Safari, after the deploy (and after clearing `~/Library/Safari/Favicon Cache` if the old icon shows): the tab icon should be rounded, with no white rim. If the rim is back, say so: the transparent corners would be the cause.
+
+### W17. Projector view and Console view (2026-12-03)
+
+Ben reworded the landing page (commit 198b382 on `main`) and renamed the two views. The new names are carried through: every message and card in the app, the window title of the second window, the sample deck (frame titles, diagrams, notes; rebuilt, screenshots retaken), README, TESTERS.md, SETUP.md, CLAUDE.md, and the tests' expected text. "In step" is "in sync" in the deck and README. The footer test follows Ben's "GitHub" link. See `decisions.md`.
+
+Verification: build; 318 unit tests; 58 e2e tests.

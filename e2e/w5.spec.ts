@@ -170,7 +170,7 @@ test("a republished deck replaces the cached one; a revoked deck is forgotten", 
   await context.close();
 });
 
-test("the presenter view reloads offline and reopens a remembered talk", async ({ browser }) => {
+test("the console view reloads offline and reopens a remembered talk", async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const phone = await context.newPage();
   await phone.goto(SITE);

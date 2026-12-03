@@ -1,7 +1,7 @@
 // The one page (Ben, 2026-11-27). Open a talk by its code, from a talk remembered on this device,
 // or from a PDF on it; then choose what this device shows: the slides, full screen, for the
-// audience, or the presenter view. Every device that opens the same code is in the same talk.
-// The same page, opened by two-screen mode with `#ch=<channel>`, is the presenter view in the
+// audience, or the console view. Every device that opens the same code is in the same talk.
+// The same page, opened by two-screen mode with `#ch=<channel>`, is the console view in the
 // second window. A URL hash is never sent to any server.
 import { strFromU8 } from "fflate";
 import { normalizeCode } from "../core/code";
@@ -152,7 +152,7 @@ function pickScreen(): void {
     box.append(button);
     if (s === preferred) focus = button;
   }
-  $("screens-note").textContent = `The presenter view goes on the other screen. Displays can be swapped from the presenter view (Swap displays) or with ${shortcut("D")}.`;
+  $("screens-note").textContent = `The console view goes on the other screen. Displays can be swapped from the console view (Swap displays) or with ${shortcut("D")}.`;
   screenPick.hidden = false;
   focus?.focus();
 }
@@ -235,7 +235,7 @@ function showTalkStatus(): void {
   $("reconnect").hidden = PACKED || talk.relayStatus === "none";
   const canJoin = talk.relayStatus === "connected";
   phone.replaceChildren();
-  if (PACKED) phone.textContent = "A packed copy: the slides are inside this file. It shows the Audience view, on this computer only.";
+  if (PACKED) phone.textContent = "A packed copy: the slides are inside this file. It shows the Projector view, on this computer only.";
   else if (talk.relayStatus === "none") phone.textContent = "Other devices can't join: this build has no relay.";
   else if (!canJoin) phone.textContent = "Not connected: other devices can't join right now.";
   else phone.textContent = `Other devices join with this code at ${window.location.host}${import.meta.env.BASE_URL.replace(/\/$/, "")}`;
@@ -285,7 +285,7 @@ function showReady(): void {
   $("both").hidden = PACKED;
   // Only for slides opened from a file here: a published talk is never written to a disk.
   $("pack-row").hidden = PACKED || FROM_DISK || !talk.source.originator;
-  // On a phone the presenter view is the likely choice; on a computer, either.
+  // On a phone the console view is the likely choice; on a computer, either.
   const small = layoutFor(window.innerWidth, window.innerHeight) !== "wide";
   codeRevealed = false;
   ready.hidden = false;
@@ -698,7 +698,7 @@ window.addEventListener(
   { capture: true },
 );
 
-// ---------------------------------------------------------------- the presenter view
+// ---------------------------------------------------------------- the console view
 
 function showPresenter(): void {
   const current = talk;
@@ -739,7 +739,7 @@ function showPresenter(): void {
     }),
   );
   current.peer.setView("presenter");
-  // Called from the click, so the browser lets the presenter view fill the screen. After a
+  // Called from the click, so the browser lets the console view fill the screen. After a
   // reload of the slides there is no click: the view's Full screen button is there instead.
   active.enterFullscreen();
 }
@@ -774,12 +774,12 @@ function start(fullscreen: boolean, both = false, audienceScreen: ScreenDetailed
       : null;
   const forWindow = (): PresenterDeck => ({ pdf: current.source.pdf.slice(0), title: current.source.title, split: current.deck.split, ...current.source.notes });
 
-  // By hand: the presenter view opens in a second window at once (a new window must come straight
+  // By hand: the console view opens in a second window at once (a new window must come straight
   // from the click), and the slides start in this window, to be dragged to the projector.
   let hub: LocalHub | null = null;
   if (byHand) {
     hub = new LocalHub(current, forWindow());
-    hub.setHint("This is the presenter view: keep it on your own screen. The slides are in the other window: drag that one to the projector and click Full screen there.");
+    hub.setHint("This is the console view: keep it on your own screen. The slides are in the other window: drag that one to the projector and click Full screen there.");
     if (!hub.open(null)) hub = null; // blocked: this device simply shows the slides
   }
 
@@ -811,7 +811,7 @@ function start(fullscreen: boolean, both = false, audienceScreen: ScreenDetailed
     entry.hidden = true;
     closePreview();
     if (placement) {
-      // The presenter view opens on the other screen from the same click, right after full screen
+      // The console view opens on the other screen from the same click, right after full screen
       // is granted. If the browser blocks it, this device simply shows the slides.
       hub = new LocalHub(current, forWindow());
       if (!hub.open(placement.presenter, placement.audience)) hub = null;
@@ -851,7 +851,7 @@ function joinLocal(channelName: string): void {
       opening = true;
       void openDeck(handed.pdf).then((deck) => {
         deck.setSplit(handed.split);
-        document.title = `${handed.title} — Seminar presenter view`;
+        document.title = `${handed.title} — Seminar console view`;
         waiting.hidden = true;
         consoleEl.hidden = false;
         active = new PresenterConsole(
@@ -945,7 +945,7 @@ window.addEventListener("pageshow", (ev) => {
   if (ev.persisted) window.location.reload();
 });
 
-// Nothing should ever throw on stage, but if something does, a presenter view says so instead
+// Nothing should ever throw on stage, but if something does, a console view says so instead
 // of silently standing still. The slides never show it.
 let lastErrorNotice = -Infinity;
 const onUnexpected = (name: string): void => {

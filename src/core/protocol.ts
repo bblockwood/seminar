@@ -17,7 +17,7 @@ const MAX_FRAME_BYTES = 64 * 1024; // the relay drops anything larger
 
 /** On the wire, "room" is whichever device hosts the talk; anything else follows it. */
 export type Role = "room" | "presenter" | "remote";
-/** What a device shows: the slides, full screen, for the audience; or the presenter view. */
+/** What a device shows: the slides, full screen, for the audience; or the console view. */
 export type View = "audience" | "presenter";
 const isView = (v: unknown): v is View => v === "audience" || v === "presenter";
 
@@ -28,7 +28,7 @@ export interface TimerSnapshot {
   readonly targetMs: number | null;
 }
 
-/** The room PC's own status, for presenter views to show. Never shown to the audience. */
+/** The room PC's own status, for console views to show. Never shown to the audience. */
 export interface RoomInfo {
   /** The room PC's relay connection: "connected", "reconnecting", "unavailable"… */
   readonly relay: string;
@@ -66,7 +66,7 @@ export interface StateBody {
   readonly deckPublished: string;
   /** Beamer notes layout the room PC is cropping to ("left", "right", "top", "bottom"), or null. */
   readonly split: string | null;
-  /** Number of ink strokes the audience currently sees, so a presenter view knows when its copy is stale. */
+  /** Number of ink strokes the audience currently sees, so a console view knows when its copy is stale. */
   readonly ink: number;
   /**
    * Random id of this talk session. Commands, ink, pointer and end messages must quote it in
@@ -145,7 +145,7 @@ export type InkMessage =
   | { readonly op: "clear" };
 
 /**
- * Ink as the room PC applied it, sent to every presenter view so they all show the same ink.
+ * Ink as the room PC applied it, sent to every console view so they all show the same ink.
  * `from` is the sender id of whoever drew it; that device already has the stroke and skips it.
  * `reset` starts a full copy (for a view that just joined): the strokes follow as begin/append.
  */

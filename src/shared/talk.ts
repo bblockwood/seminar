@@ -1,6 +1,6 @@
 // A talk as one device sees it (Ben, 2026-11-27): the deck, the connection to the other devices
 // that opened the same code, and the peer that decides who runs the talk. Whatever this device
-// shows (the slides, the presenter view, or both on two screens) draws from here, and can change
+// shows (the slides, the console view, or both on two screens) draws from here, and can change
 // without the talk noticing.
 import type { TalkKeys } from "../core/crypto";
 import { Peer } from "../core/peer";
@@ -14,7 +14,7 @@ import type { LinkStatus } from "./relay-client";
 
 export interface TalkSource {
   readonly deck: Deck;
-  /** A copy of the PDF, for a presenter view in a second window. In memory only. */
+  /** A copy of the PDF, for a console view in a second window. In memory only. */
   readonly pdf: ArrayBuffer;
   readonly title: string;
   readonly notes: Pick<PresenterDeck, "noteOverrides" | "pdfpcText" | "pptxNotes">;
@@ -100,7 +100,7 @@ export class Talk {
         changed: (inputTime) => this.audience?.changed(inputTime),
         pointer: (x, y, visible, from) => {
           this.audience?.pointer(x, y, visible);
-          // Presenter views on this device show it on their current slide (Ben, 2026-11-27).
+          // Console views on this device show it on their current slide (Ben, 2026-11-27).
           const envelope: Envelope = { sid: from, seq: 0, type: "pointer", body: { x, y, visible } };
           for (const listener of [...this.listeners]) listener(envelope);
         },

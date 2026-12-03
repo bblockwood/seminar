@@ -35,7 +35,7 @@ test("a packed copy opened from disk shows its slides and runs the talk, with no
   await expect(page).toHaveTitle("My talk.pdf · Seminar");
   await expect(page.locator("#deck-summary")).toHaveText("9 frames, 23 pages");
   await expect(page.locator("#phone-status")).toContainText("packed copy");
-  // A packed copy offers the Audience view and nothing else.
+  // A packed copy offers the Projector view and nothing else.
   await expect(page.locator("#start")).toBeVisible();
   await expect(page.locator("#presenter")).toBeHidden();
   await expect(page.locator("#both")).toBeHidden();

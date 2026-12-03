@@ -22,7 +22,7 @@ const goTo = async (page, frame, builds) => {
   await page.waitForTimeout(700);
 };
 
-// The audience view with its bar up.
+// The projector view with its bar up.
 {
   const page = await open({ width: 1280, height: 720 });
   await page.click("#start");
@@ -37,7 +37,7 @@ const goTo = async (page, frame, builds) => {
   await page.close();
 }
 
-// The presenter view, on a build with a note of its own.
+// The console view, on a build with a note of its own.
 {
   const page = await open({ width: 1280, height: 760 });
   await page.click("#presenter");

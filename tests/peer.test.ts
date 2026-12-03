@@ -250,7 +250,7 @@ describe("a talk across devices", () => {
     expect(room.page()).toBe(3);
   });
 
-  it("of two presenter views that both host after a split, the one that just reconnected gives way", () => {
+  it("of two console views that both host after a split, the one that just reconnected gives way", () => {
     const t = talk();
     const laptop = t.join("Laptop", A, "presenter");
     const phone = t.join("Phone", B, "presenter");

@@ -1,4 +1,4 @@
-// Audience view (SPEC §5.3, §6.4). One canvas, one draw per change, letterboxed on black.
+// Projector view (SPEC §5.3, §6.4). One canvas, one draw per change, letterboxed on black.
 // It never shows status, errors or toasts, and hides the cursor after 2 s without movement.
 import { hitTest } from "../core/links";
 import { fitPage } from "../core/prefetch";
@@ -432,7 +432,7 @@ export class AudienceView {
   // whether a second one follows; a swipe never waits.
   private readonly onPointerDown = (ev: PointerEvent): void => {
     if (AudienceView.onControls(ev) || this.drawing !== null || this.pointing !== null) return;
-    // A pen always draws, and so does anything while Draw is on (as in the presenter view).
+    // A pen always draws, and so does anything while Draw is on (as in the console view).
     if ((this.currentTool === "draw" && (ev.pointerType !== "mouse" || ev.button === 0)) || ev.pointerType === "pen") {
       const point = this.pointAt(ev);
       if (!point) return;
@@ -532,7 +532,7 @@ export class AudienceView {
     // Only on the slide itself: a click on the black beside it does nothing (Ben, 2026-11-27).
     if (!this.onSlide(ev)) return;
     // A click on a link follows it; a click anywhere else on the slide advances, as in the
-    // presenter view (Ben, 2026-11-27; SPEC §5.3 had clicks elsewhere do nothing).
+    // console view (Ben, 2026-11-27; SPEC §5.3 had clicks elsewhere do nothing).
     const hit = this.linkAt(ev);
     if (hit) this.onLink?.(hit.page, hit.index);
     else this.onStep?.("next");

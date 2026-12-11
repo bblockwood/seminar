@@ -2,6 +2,9 @@ name = "lectern-relay"
 main = "src/index.ts"
 compatibility_date = "2026-11-01"
 workers_dev = true
+# The relay also answers at an address under the site's own domain (Ben, 2026-12-11): some
+# networks block workers.dev. The domain's DNS is on Cloudflare, which adds the record itself.
+routes = [{ pattern = "relay.seminar.show", custom_domain = true }]
 
 # Log counts and errors only (SPEC §8.3). The Worker never logs payloads.
 [observability]

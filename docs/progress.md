@@ -1323,3 +1323,23 @@ Verification: build; 318 unit tests; 58 e2e tests.
 Ben reworded the landing page (commit 198b382 on `main`) and renamed the two views. The new names are carried through: every message and card in the app, the window title of the second window, the sample deck (frame titles, diagrams, notes; rebuilt, screenshots retaken), README, TESTERS.md, SETUP.md, CLAUDE.md, and the tests' expected text. "In step" is "in sync" in the deck and README. The footer test follows Ben's "GitHub" link. See `decisions.md`.
 
 Verification: build; 318 unit tests; 58 e2e tests.
+
+### W18. The relay at relay.seminar.show; a status line that says why (2026-12-11)
+
+**Plan.** Ben, in a seminar: the room's computer loaded a published deck but said "not connected", while his laptop joined and saw no slides screen. Most likely the room's network blocks the relay's `workers.dev` address or WebSockets. (1) The relay also answers at `relay.seminar.show`, an address under the site's own domain; the app tries it first and falls back to the `workers.dev` address, and either reaches the same rooms. (2) When a device can't connect, it finds out why (no network; the relay can't be reached; the relay refuses this site's address; the talk is full; the network lets pages through but not the live connection) and the page where a view is chosen says so.
+
+**Done.**
+- **Relay:** `relay.seminar.show` as a custom domain (`relay/wrangler.toml`), and `GET /check/<room>` answering `{allowed, full}`.
+- **App:** two relay addresses with fallback and a 7 s connect timeout (`src/shared/relay-client.ts`, `.env.production`); the probe (`src/shared/link-probe.ts`) and its wording (`src/core/link-problem.ts`); the page where a view is chosen shows the reason in place of "Not connected: other devices can't join right now."
+- **Docs:** SETUP.md §2.8a.
+
+Verification: build; 322 unit tests (new: the address list, the wording, `/check`'s path); 62 e2e tests (new `e2e/w18.spec.ts`: the second address is used when the first is dead; WebSockets blocked; the relay unreachable; `/check` for an accepted and a refused address). One unrelated two-screen test failed once in a full run and passed 18 times on repeat and in the next full run.
+
+Known issues: none of this has run against Cloudflare or a filtered network. The custom domain may need more token permissions than the token has (SETUP.md §2.8a). A network that blocks WebSockets outright still can't sync; the page now says so. Until the relay is redeployed, `relay.seminar.show` does not exist: the app then falls back to the old address after one failed try, about a second slower to connect.
+
+**Ben checklist**
+1. Redeploy the relay: `git pull && npm --prefix relay run deploy`. The output should list `relay.seminar.show` as a custom domain. If it is refused, send the text (or add the permissions in SETUP.md §2.8a).
+2. `curl https://relay.seminar.show/health` should print `ok`.
+3. Open seminar.show and the tour: "Other devices join with this code at seminar.show", green.
+4. On the classroom PC where it failed: open the same published deck. Either it now connects (the filter was on `workers.dev`), or the line under the code says which kind of block it is. Note what it says.
+5. Phone on cellular joins as before.

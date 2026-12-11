@@ -20,6 +20,13 @@ export function roomIdFromPath(pathname: string): string | null {
   return id !== undefined && isValidRoomId(id) ? id : null;
 }
 
+/** The room id for `/check/<id>` (a page asking why it could not connect), or null. */
+export function checkedRoomFromPath(pathname: string): string | null {
+  const m = /^\/check\/([^/]+)$/.exec(pathname);
+  const id = m?.[1];
+  return id !== undefined && isValidRoomId(id) ? id : null;
+}
+
 export function parseAllowedOrigins(list: string | undefined): string[] {
   return (list ?? "")
     .split(",")

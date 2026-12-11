@@ -25,9 +25,14 @@ function serveTestDecks(req: IncomingMessage, res: ServerResponse): void {
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "VITE_");
-  const relayUrl = env.VITE_RELAY_URL ?? "";
-  // The CSP needs the relay's origin (scheme + host), not the full URL.
-  const relayOrigin = relayUrl ? new URL(relayUrl).origin.replace(/^http/, "ws") : "";
+  // One relay address, or several with commas (the preferred one first).
+  const relayList = (env.VITE_RELAY_URL ?? "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter((s) => s !== "");
+  // The CSP needs each relay's origin (scheme + host), not the full URL: for the live connection
+  // (ws) and for asking the relay why a connection failed (http).
+  const relayOrigin = relayList.flatMap((u) => [new URL(u).origin.replace(/^http/, "ws"), new URL(u).origin.replace(/^ws/, "http")]).join(" ");
 
   return {
     base: "/",

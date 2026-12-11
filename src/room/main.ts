@@ -25,6 +25,8 @@ import { Talk } from "../shared/talk";
 import type { TalkSource } from "../shared/talk";
 import { LocalHub } from "./local-hub";
 import { deriveKeys } from "../core/crypto";
+import { linkProblemText } from "../core/link-problem";
+import { RELAY_URLS } from "../shared/relay-client";
 import { nameFromUrl, parsePdfUrl, pdfLink, pdfUrlFromHash } from "../core/pdf-link";
 import { fetchPdf } from "../shared/fetch-pdf";
 import { showSetupTip } from "../shared/setup-tip";
@@ -237,7 +239,7 @@ function showTalkStatus(): void {
   phone.replaceChildren();
   if (PACKED) phone.textContent = "A packed copy: the slides are inside this file. It shows the Projector view, on this computer only.";
   else if (talk.relayStatus === "none") phone.textContent = "Other devices can't join: this build has no relay.";
-  else if (!canJoin) phone.textContent = "Not connected: other devices can't join right now.";
+  else if (!canJoin) phone.textContent = linkProblemText(talk.linkProblem, window.location.host, RELAY_URLS.map((u) => new URL(u).host));
   else phone.textContent = `Other devices join with this code at ${window.location.host}${import.meta.env.BASE_URL.replace(/\/$/, "")}`;
   phone.classList.toggle("ok", canJoin);
   phone.classList.toggle("off", !canJoin);

@@ -1,10 +1,20 @@
 // Relay connection (SPEC §8): encrypts and orders messages, reconnects by itself with backoff
 // and jitter from 0.5 s up to 10 s. Nothing here ever blocks the caller: with the relay down,
 // `send` simply drops the message, and the room PC keeps presenting.
+import { relayUrls } from "../core/link-problem";
 import { Channel } from "../core/protocol";
 import type { Envelope, Message } from "../core/protocol";
 
-export const RELAY_URL: string = import.meta.env.VITE_RELAY_URL ?? "";
+/**
+ * The relay's addresses, the preferred one first (Ben, 2026-12-11): one under the site's own
+ * domain, then the workers.dev one, since a room's network may block either. Both reach the same
+ * relay and the same rooms, so devices on different addresses are still in one talk.
+ */
+export const RELAY_URLS: readonly string[] = relayUrls(import.meta.env.VITE_RELAY_URL);
+export const RELAY_URL: string = RELAY_URLS[0] ?? "";
+const CONNECT_TIMEOUT_MS = 7000;
+/** The address that last connected, on this page: new connections start there. */
+let preferred = 0;
 
 export type LinkStatus = "unavailable" | "connecting" | "connected" | "reconnecting";
 
@@ -43,6 +53,8 @@ export class RelayClient {
 
   private socket: WebSocket | null = null;
   private attempt = 0;
+  /** Which of `RELAY_URLS` is tried next. */
+  private urlIndex = preferred;
   private retryTimer: number | undefined;
   private closed = false;
   private status: LinkStatus = "connecting";
@@ -143,7 +155,7 @@ export class RelayClient {
 
     let socket: WebSocket;
     try {
-      socket = new WebSocket(`${RELAY_URL}/room/${this.options.roomId}?as=${this.options.purpose}`);
+      socket = new WebSocket(`${RELAY_URLS[this.urlIndex] ?? RELAY_URL}/room/${this.options.roomId}?as=${this.options.purpose}`);
     } catch {
       this.scheduleRetry();
       return;
@@ -151,8 +163,18 @@ export class RelayClient {
     socket.binaryType = "arraybuffer";
     this.socket = socket;
 
+    let opened = false;
+    const tried = this.urlIndex;
+    // A filter that swallows the connection without refusing it would leave it hanging for
+    // minutes: give up, so the other address gets its turn.
+    const giveUp = window.setTimeout(() => {
+      if (!opened) socket.close();
+    }, CONNECT_TIMEOUT_MS);
     socket.onopen = () => {
+      window.clearTimeout(giveUp);
       if (this.socket !== socket) return;
+      opened = true;
+      preferred = tried;
       this.attempt = 0;
       this.setStatus("connected");
     };
@@ -167,8 +189,11 @@ export class RelayClient {
         .catch(() => {});
     };
     socket.onclose = () => {
+      window.clearTimeout(giveUp);
       if (this.socket !== socket) return;
       this.socket = null;
+      // Never got through at this address: the next try is at the other one.
+      if (!opened && RELAY_URLS.length > 1) this.urlIndex = (tried + 1) % RELAY_URLS.length;
       this.scheduleRetry();
     };
   }

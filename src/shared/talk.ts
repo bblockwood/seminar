@@ -10,6 +10,8 @@ import type { Deck } from "./deck";
 import { DeckSender } from "./deck-share";
 import type { PresenterDeck } from "./local-channel";
 import { RELAY_URL, RelayClient, deviceName } from "./relay-client";
+import { whyNotConnected } from "./link-probe";
+import type { LinkProblem } from "../core/link-problem";
 import type { LinkStatus } from "./relay-client";
 
 export interface TalkSource {
@@ -45,6 +47,9 @@ const SILENCE_MS = 6000;
 const AWAY_MS = 5000;
 /** The clock jumped by more than this between two ticks: the computer was asleep. */
 const WAKE_GAP_MS = 5000;
+/** Not connected for this long: ask why. Then again at this interval while it lasts. */
+const PROBE_AFTER_MS = 4000;
+const PROBE_AGAIN_MS = 20_000;
 
 const NO_DRAWS: RoomInfo["draw"] = { count: 0, medianMs: null, lastMs: null, maxMs: null };
 
@@ -60,6 +65,9 @@ export class Talk {
   onEnd: (() => void) | null = null;
   /** Something a start page might show changed: the connection, or what the host reports. */
   onNews: (() => void) | null = null;
+  /** Why this device is not connected to the others, once that has been found out. */
+  linkProblem: LinkProblem | null = null;
+  private probeTimer: number | undefined;
 
   private readonly relay: RelayClient | null;
   private readonly listeners = new Set<(envelope: Envelope) => void>();
@@ -128,6 +136,7 @@ export class Talk {
           })
         : null;
     if (this.relay) this.relayStatus = this.relay.connected ? "connected" : "connecting";
+    if (this.relay) this.watchProblem(this.relay.connected ? "connected" : "connecting");
     this.ticker = window.setInterval(() => {
       this.checkWake();
       this.checkLink();
@@ -187,8 +196,35 @@ export class Talk {
     this.relay?.recycle();
   };
 
+  /** Down for a few seconds: find out why, and again now and then while it lasts. */
+  private watchProblem(status: LinkStatus): void {
+    window.clearTimeout(this.probeTimer);
+    if (status === "connected" || status === "unavailable") {
+      if (this.linkProblem !== null) {
+        this.linkProblem = null;
+        this.onNews?.();
+      }
+      return;
+    }
+    const roomId = this.source.keys?.roomId;
+    if (!roomId) return;
+    const probe = (): void => {
+      if (this.closed || this.relayStatus === "connected") return;
+      void whyNotConnected(roomId).then((problem) => {
+        if (this.closed || this.relayStatus === "connected") return;
+        if (problem !== this.linkProblem) {
+          this.linkProblem = problem;
+          this.onNews?.();
+        }
+        this.probeTimer = window.setTimeout(probe, PROBE_AGAIN_MS);
+      });
+    };
+    this.probeTimer = window.setTimeout(probe, PROBE_AFTER_MS);
+  }
+
   private setRelayStatus(status: LinkStatus): void {
     if (this.closed) return;
+    this.watchProblem(status);
     const was = this.relayStatus;
     this.relayStatus = status;
     if ((status === "connected") !== (was === "connected")) this.peer.online(status === "connected");
@@ -238,6 +274,7 @@ export class Talk {
     this.peer.leave();
     this.closed = true;
     window.clearInterval(this.ticker);
+    window.clearTimeout(this.probeTimer);
     document.removeEventListener("visibilitychange", this.onVisibility);
     this.deckSender?.stop();
     this.listeners.clear();

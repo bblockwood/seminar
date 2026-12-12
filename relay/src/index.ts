@@ -6,6 +6,7 @@ import {
   MAX_FRAME_BYTES,
   MAX_SOCKETS_PER_ROOM,
   RateLimiter,
+  checkedRoomFromPath,
   connectionPurpose,
   isOriginAllowed,
   parseAllowedOrigins,
@@ -29,6 +30,19 @@ export default {
       return new Response("ok", { headers: { "content-type": "text/plain", "cache-control": "no-store" } });
     }
 
+    // A page that could not connect asks why (2026-12-11): is its address accepted, is the room
+    // full? Readable from any site, since a refused site is exactly who needs the answer. It
+    // tells nothing that trying to connect would not.
+    const checked = checkedRoomFromPath(url.pathname);
+    if (checked !== null) {
+      const allowed = isOriginAllowed(request.headers.get("Origin"), parseAllowedOrigins(env.ALLOWED_ORIGINS));
+      const count = allowed ? await env.ROOMS.get(env.ROOMS.idFromName(checked)).fetch("https://room/count") : null;
+      const full = count !== null && Number(await count.text()) >= MAX_SOCKETS_PER_ROOM;
+      return new Response(JSON.stringify({ allowed, full }), {
+        headers: { "content-type": "application/json", "cache-control": "no-store", "access-control-allow-origin": "*" },
+      });
+    }
+
     const roomId = roomIdFromPath(url.pathname);
     if (roomId === null) return new Response("not found", { status: 404 });
 
@@ -48,6 +62,8 @@ export class Room extends DurableObject<Env> {
   private limiters = new Map<WebSocket, RateLimiter>();
 
   override async fetch(request: Request): Promise<Response> {
+    // The Worker asking how many devices are here, for /check.
+    if (new URL(request.url).pathname === "/count") return new Response(String(this.ctx.getWebSockets().length));
     if (this.ctx.getWebSockets().length >= MAX_SOCKETS_PER_ROOM) {
       return new Response("room full", { status: 429 });
     }

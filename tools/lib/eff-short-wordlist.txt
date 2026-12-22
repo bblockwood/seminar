@@ -10,8 +10,6 @@ agile
 aging
 agony
 ahead
-aide
-aids
 aim
 ajar
 alarm
@@ -80,28 +78,21 @@ blade
 blank
 blast
 blaze
-bleak
 blend
 bless
 blimp
 blink
-bloat
 blob
 blog
 blot
-blunt
 blurt
 blush
 boast
 boat
 body
 boil
-bok
 bolt
-boned
-boney
 bonus
-bony
 book
 booth
 boots
@@ -126,18 +117,15 @@ brush
 buck
 bud
 buggy
-bulge
 bulk
 bully
 bunch
 bunny
 bunt
 bush
-bust
 busy
 buzz
 cable
-cache
 cadet
 cage
 cake
@@ -170,7 +158,6 @@ chess
 chest
 chew
 chief
-chili
 chill
 chip
 chomp
@@ -180,7 +167,6 @@ chuck
 chump
 chunk
 churn
-chute
 cider
 cinch
 city
@@ -189,7 +175,6 @@ civil
 clad
 claim
 clamp
-clap
 clash
 clasp
 class
@@ -219,7 +204,6 @@ coke
 cola
 cold
 colt
-coma
 come
 comic
 comma
@@ -269,7 +253,6 @@ cushy
 cut
 cycle
 dab
-dad
 daily
 dairy
 daisy
@@ -434,7 +417,6 @@ flick
 fling
 flint
 flip
-flirt
 float
 flock
 flop
@@ -444,7 +426,6 @@ foam
 foe
 fog
 foil
-folic
 folk
 food
 fool
@@ -517,7 +498,6 @@ grill
 grip
 grit
 groom
-grope
 growl
 grub
 grunt
@@ -538,7 +518,6 @@ harm
 hash
 hasty
 hatch
-hate
 haven
 hazel
 hazy
@@ -556,7 +535,6 @@ hula
 hull
 human
 humid
-hump
 hung
 hunk
 hunt
@@ -572,7 +550,6 @@ igloo
 image
 ion
 iron
-islam
 issue
 item
 ivory
@@ -657,7 +634,6 @@ lure
 lurk
 lying
 lyric
-mace
 maker
 malt
 mama
@@ -676,14 +652,12 @@ moan
 mocha
 moist
 mold
-mom
 moody
 mop
 morse
 most
 motor
 motto
-mount
 mouse
 mousy
 mouth
@@ -735,7 +709,6 @@ open
 opera
 opt
 otter
-ouch
 ounce
 outer
 oval
@@ -840,7 +813,6 @@ rack
 radar
 radio
 raft
-rage
 raid
 rail
 rake
@@ -921,6 +893,7 @@ scan
 scare
 scarf
 scary
+science
 scoff
 scold
 scoop
@@ -945,7 +918,6 @@ seven
 shack
 shade
 shady
-shaft
 shaky
 sham
 shape
@@ -1008,7 +980,6 @@ slick
 slimy
 sling
 slip
-slit
 slob
 slot
 slug
@@ -1017,7 +988,6 @@ slurp
 slush
 small
 smash
-smell
 smile
 smirk
 smog
@@ -1027,7 +997,6 @@ snare
 snarl
 sneak
 sneer
-sniff
 snore
 snort
 snout
@@ -1082,7 +1051,6 @@ stole
 stomp
 stony
 stood
-stool
 stoop
 stop
 storm
@@ -1134,6 +1102,8 @@ task
 taste
 tasty
 taunt
+tax
+taxi
 thank
 thaw
 theft
@@ -1141,10 +1111,8 @@ theme
 thigh
 thing
 think
-thong
 thorn
 those
-throb
 thud
 thumb
 thump
@@ -1176,12 +1144,10 @@ trio
 trout
 truce
 truck
-trump
 trunk
 try
 tug
 tulip
-tummy
 turf
 tusk
 tutor
@@ -1191,11 +1157,9 @@ tweak
 tweet
 twice
 twine
-twins
 twirl
 twist
 uncle
-uncut
 undo
 unify
 union
@@ -1204,8 +1168,6 @@ untie
 upon
 upper
 urban
-used
-user
 usher
 utter
 value
@@ -1256,13 +1218,11 @@ wimp
 wind
 wing
 wink
-wipe
 wired
 wiry
 wise
 wish
 wispy
-wok
 wolf
 womb
 wool
@@ -1283,7 +1243,6 @@ year
 yeast
 yelp
 yield
-yo-yo
 yodel
 yoga
 yoyo
